@@ -1,23 +1,13 @@
 {
-  "id": "./",
-  "name": "Le Fil RSS",
+  "name": "Le Fil — Revue de presse",
   "short_name": "Le Fil",
-  "description": "Votre veille personnelle sur mobile, sans algorithme.",
-  "start_url": "./index.html",
+  "description": "Application personnelle de veille et de revue de presse RSS/Atom avec lecteur intégré.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait-primary",
-  "background_color": "#0d1420",
-  "theme_color": "#101827",
+  "background_color": "#f7f5f0",
+  "theme_color": "#e05646",
   "lang": "fr",
-  "categories": [
-    "news",
-    "magazines"
-  ],
   "icons": [
     {
       "src": "./icons/icon-192.png",
