@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
-  <title>Le Fil — Votre revue de presse</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Le Fil" />
+  <title>Le Fil — Revue de presse</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -17,9 +20,11 @@
       --text: #1a1917;
       --text-muted: #66625a;
       --accent: #e05646;
+      --accent-soft: rgba(224, 86, 70, 0.14);
       --border: #e3dfd5;
       --shadow: 0 2px 10px rgba(26, 25, 23, 0.06);
-      --header-h: 58px;
+      --header-h: 56px;
+      --font-scale: 1;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -30,8 +35,9 @@
         --text: #f1efe9;
         --text-muted: #9c988e;
         --accent: #e05646;
+        --accent-soft: rgba(224, 86, 70, 0.18);
         --border: #2c313a;
-        --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
       }
     }
 
@@ -42,11 +48,15 @@
       --text: #f1efe9;
       --text-muted: #9c988e;
       --accent: #e05646;
+      --accent-soft: rgba(224, 86, 70, 0.18);
       --border: #2c313a;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       margin: 0;
@@ -54,6 +64,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: calc(16px * var(--font-scale));
       line-height: 1.5;
       min-height: 100%;
     }
@@ -61,13 +72,13 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
       height: var(--header-h);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 0 16px;
+      gap: 8px;
+      padding: 0 14px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
@@ -75,10 +86,11 @@
     .brand-title {
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.4rem;
+      font-size: 1.32rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
+      white-space: nowrap;
     }
 
     .brand-dot {
@@ -94,86 +106,150 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
-    .icon-btn {
+    .btn {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
       border-radius: 10px;
-      height: 36px;
-      padding: 0 11px;
-      font-size: 0.85rem;
+      height: 34px;
+      padding: 0 10px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
     }
 
-    .icon-btn.primary {
+    .btn.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
     }
 
-    .icon-btn[hidden] { display: none; }
+    .btn.small {
+      height: 30px;
+      padding: 0 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
 
-    .chips-bar {
+    .btn[hidden] { display: none; }
+
+    .categories-bar {
       position: sticky;
       top: var(--header-h);
-      z-index: 45;
+      z-index: 55;
       display: flex;
       align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding: 10px 16px;
+      white-space: nowrap;
+      padding: 9px 14px;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       scrollbar-width: none;
     }
-    .chips-bar::-webkit-scrollbar { display: none; }
+    .categories-bar::-webkit-scrollbar { display: none; }
 
-    .chip {
+    .cat-pill {
       flex: 0 0 auto;
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.85rem;
+      padding: 6px 13px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .chip.active {
+    .cat-pill.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
     }
 
-    .container {
-      max-width: 820px;
+    .main-wrap {
+      max-width: 840px;
       margin: 0 auto;
-      padding: 14px 16px 48px;
+      padding: 12px 14px 64px;
     }
 
-    .status-bar {
+    .toolbar {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .search-sort-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+
+    .select {
+      width: auto;
+      min-width: 120px;
+    }
+
+    .meta-status {
+      display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      font-size: 0.82rem;
+      gap: 6px;
+      font-size: 0.78rem;
       color: var(--text-muted);
       margin-bottom: 12px;
     }
 
     .article-card {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -181,53 +257,104 @@
       margin-bottom: 12px;
       box-shadow: var(--shadow);
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .thumb-wrap {
-      flex: 0 0 112px;
-      width: 112px;
-      height: 82px;
+    .article-card.thumb-side {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .article-card.is-read .article-title {
+      opacity: 0.72;
+    }
+
+    body.compact-mode .article-card {
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 11px;
+    }
+
+    body.comfort-mode .article-desc {
+      -webkit-line-clamp: 4;
+    }
+
+    .card-thumb-side {
+      flex: 0 0 106px;
+      width: 106px;
+      height: 76px;
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface-alt);
-      flex-shrink: 0;
     }
 
-    .thumb-wrap img {
+    .card-thumb-large {
+      width: 100%;
+      height: 190px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .card-thumb-side img,
+    .card-thumb-large img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .card-body { flex: 1 1 auto; min-width: 0; }
-
-    .card-kicker {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
+    .placeholder-art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--surface-alt), var(--border));
       color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .card-content {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
       margin-bottom: 4px;
     }
 
-    .card-kicker span.time {
-      color: var(--text-muted);
-      font-weight: 500;
-      text-transform: none;
+    .card-source {
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
     }
 
-    .card-title {
+    .article-title {
       margin: 0 0 5px;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.04rem;
+      font-size: 1.02rem;
       line-height: 1.32;
       font-weight: 700;
       color: var(--text);
     }
 
-    .card-desc {
+    .article-desc {
       margin: 0;
-      font-size: 0.87rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -235,37 +362,89 @@
       overflow: hidden;
     }
 
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: var(--bg);
-      overflow-y: auto;
-    }
-    .modal.open { display: block; }
-
-    .modal-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
+    .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .badges {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .badge.saved {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .card-actions {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .drawer-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      overflow-y: auto;
+    }
+    .drawer-modal.open { display: block; }
+
+    .progress-track {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      height: 3px;
+      width: 100%;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .modal-top {
+      position: sticky;
+      top: 3px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
 
-    .modal-content {
-      max-width: 720px;
+    .modal-body {
+      max-width: 740px;
       margin: 0 auto;
-      padding: 18px 16px 60px;
+      padding: 18px 14px 72px;
     }
 
-    .reader-source {
-      font-size: 0.82rem;
+    .reader-kicker {
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--accent);
@@ -273,134 +452,1254 @@
     }
 
     .reader-title {
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.45rem;
+      font-size: 1.42rem;
       line-height: 1.28;
     }
 
-    .reader-img {
+    .reader-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .reader-hero {
       display: none;
       width: 100%;
-      max-height: 360px;
+      max-height: 340px;
       object-fit: cover;
       border-radius: 12px;
       margin: 0 0 16px;
       background: var(--surface-alt);
     }
-    .reader-img.visible { display: block; }
+    .reader-hero.visible { display: block; }
 
-    .reader-body { font-size: 1.02rem; line-height: 1.68; }
-    .reader-body p { margin: 0 0 14px; }
-
-    .feed-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
+    .reader-prose {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .reader-prose p { margin: 0 0 14px; }
+    .reader-prose h2, .reader-prose h3 {
+      font-family: Georgia, serif;
+      margin: 20px 0 10px;
+      line-height: 1.3;
+    }
+    .reader-prose blockquote {
+      margin: 14px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--accent);
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
+      color: var(--text-muted);
     }
 
-    .form-grid {
-      display: grid;
-      gap: 8px;
+    .notice-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
-    .input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
+    .section-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+
+    .source-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px;
       border: 1px solid var(--border);
+      border-radius: 10px;
       background: var(--bg);
-      color: var(--text);
-      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .source-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .source-url {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text-muted);
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <h1 class="brand-title">Le Fil<span class="brand-dot"></span></h1>
-    </div>
+    <h1 class="brand-title">Le Fil<span class="brand-dot"></span></h1>
     <div class="topbar-actions">
-      <button id="install-btn" class="icon-btn" type="button" hidden>Installer</button>
-      <button id="theme-btn" class="icon-btn" type="button">Thème</button>
-      <button id="feeds-btn" class="icon-btn" type="button">Flux</button>
-      <button id="refresh-btn" class="icon-btn primary" type="button">Actualiser</button>
+      <button id="install-btn" class="btn" type="button" hidden>Installer</button>
+      <button id="sources-btn" class="btn" type="button">Sources</button>
+      <button id="settings-btn" class="btn" type="button">Réglages</button>
+      <button id="refresh-btn" class="btn primary" type="button">Actualiser</button>
     </div>
   </header>
 
-  <nav id="chips-bar" class="chips-bar" aria-label="Rubriques"></nav>
+  <nav id="categories-bar" class="categories-bar" aria-label="Catégories"></nav>
 
-  <main class="container">
-    <div class="status-bar">
-      <span id="status-text">Chargement de votre revue de presse...</span>
-      <span id="count-text"></span>
+  <main class="main-wrap">
+    <div class="toolbar">
+      <div class="filter-tabs" role="tablist" aria-label="Filtre de lecture">
+        <button class="tab-btn active" data-filter="all" type="button">Tous</button>
+        <button class="tab-btn" data-filter="unread" type="button">Non lus</button>
+        <button class="tab-btn" data-filter="saved" type="button">Enregistrés</button>
+      </div>
+      <select id="sort-select" class="select" aria-label="Tri des articles">
+        <option value="desc">Plus récents</option>
+        <option value="asc">Plus anciens</option>
+      </select>
     </div>
-    <div id="feed-list"></div>
+
+    <div class="search-sort-row">
+      <input id="search-input" class="input" type="search" placeholder="Rechercher dans les titres et résumés..." aria-label="Rechercher un article" />
+    </div>
+
+    <div class="meta-status">
+      <span id="status-line">Initialisation...</span>
+      <span id="sync-meta"></span>
+    </div>
+
+    <div id="articles-container"></div>
   </main>
 
-  <div id="reader-modal" class="modal" role="dialog" aria-modal="true">
-    <div class="modal-header">
-      <button id="close-reader" class="icon-btn" type="button">← Retour</button>
-      <a id="open-original" class="icon-btn primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Article original</a>
+  <div id="reader-modal" class="drawer-modal" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="progress-track">
+      <div id="read-progress" class="progress-fill"></div>
     </div>
-    <div class="modal-content">
-      <div id="reader-source" class="reader-source"></div>
+    <div class="modal-top">
+      <button id="close-reader-btn" class="btn" type="button">← Retour</button>
+      <div style="display:flex;gap:6px;">
+        <button id="reader-save-btn" class="btn small" type="button">Sauvegarder</button>
+        <a id="reader-orig-link" class="btn primary small" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Lire sur le site original</a>
+      </div>
+    </div>
+    <div id="reader-scroll-body" class="modal-body">
+      <div id="reader-kicker" class="reader-kicker"></div>
       <h2 id="reader-title" class="reader-title"></h2>
-      <img id="reader-img" class="reader-img" alt="" referrerpolicy="no-referrer" />
-      <div id="reader-body" class="reader-body"></div>
+      <div id="reader-meta" class="reader-meta"></div>
+      <img id="reader-hero" class="reader-hero" alt="" referrerpolicy="no-referrer" />
+      <div id="reader-notice" class="notice-box" hidden></div>
+      <div id="reader-prose" class="reader-prose"></div>
     </div>
   </div>
 
-  <div id="feeds-modal" class="modal" role="dialog" aria-modal="true">
-    <div class="modal-header">
-      <button id="close-feeds" class="icon-btn" type="button">← Retour</button>
-      <button id="reset-feeds" class="icon-btn" type="button">Réinitialiser</button>
+  <div id="sources-modal" class="drawer-modal" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <button id="close-sources-btn" class="btn" type="button">← Retour</button>
+      <button id="restore-sources-btn" class="btn small" type="button">Sources par défaut</button>
     </div>
-    <div class="modal-content">
-      <h2 style="margin:0 0 12px;font-family:Georgia,serif;">Mes flux RSS</h2>
-      <form id="add-feed-form" class="form-grid">
-        <input id="feed-name" class="input" type="text" placeholder="Nom du média (ex. Le Monde)" required />
-        <input id="feed-cat" class="input" type="text" placeholder="Rubrique (ex. Actualités, Tech, Culture)" required />
-        <input id="feed-url" class="input" type="url" placeholder="URL du flux RSS (https://...)" required />
-        <button class="icon-btn primary" type="submit">Ajouter ce flux</button>
-      </form>
-      <div id="feeds-manager-list"></div>
+    <div class="modal-body">
+      <div class="section-card">
+        <h3>Ajouter une source RSS ou Atom</h3>
+        <form id="source-form">
+          <div class="field-group">
+            <label for="src-name">Nom du média</label>
+            <input id="src-name" class="input" type="text" required placeholder="Ex. Le Monde" />
+          </div>
+          <div class="field-group">
+            <label for="src-cat">Catégorie</label>
+            <input id="src-cat" class="input" type="text" required placeholder="Ex. Actualités" />
+          </div>
+          <div class="field-group">
+            <label for="src-url">URL du flux</label>
+            <input id="src-url" class="input" type="url" required placeholder="https://..." />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="test-source-btn" class="btn" type="button">Tester le flux</button>
+            <button class="btn primary" type="submit">Enregistrer la source</button>
+          </div>
+          <div id="source-test-result" class="reader-meta" style="margin-top:8px;margin-bottom:0;"></div>
+        </form>
+      </div>
+
+      <div class="section-card">
+        <h3>Import / Export OPML</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="export-opml-btn" class="btn" type="button">Exporter OPML</button>
+          <label class="btn" for="import-opml-input">Importer OPML</label>
+          <input id="import-opml-input" type="file" accept=".opml,.xml,text/xml" hidden />
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3>Sources configurées</h3>
+        <div id="sources-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="drawer-modal" role="dialog" aria-modal="true">
+    <div class="modal-top">
+      <button id="close-settings-btn" class="btn" type="button">← Retour</button>
+      <button id="reset-prefs-btn" class="btn small" type="button">Réinitialiser réglages</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-card">
+        <h3>Apparence et lecture</h3>
+        <div class="field-group">
+          <label for="pref-theme">Thème</label>
+          <select id="pref-theme" class="select" style="width:100%;">
+            <option value="system">Automatique (système)</option>
+            <option value="light">Mode clair</option>
+            <option value="dark">Mode sombre</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="pref-font">Taille de police</label>
+          <select id="pref-font" class="select" style="width:100%;">
+            <option value="0.92">Petite</option>
+            <option value="1">Normale</option>
+            <option value="1.12">Grande</option>
+            <option value="1.24">Très grande</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="pref-thumb">Affichage des images</label>
+          <select id="pref-thumb" class="select" style="width:100%;">
+            <option value="side">Petite image latérale</option>
+            <option value="large">Grande image</option>
+            <option value="none">Sans image</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label><input id="pref-compact" type="checkbox" /> Mode compact</label>
+        </div>
+        <div class="field-group">
+          <label><input id="pref-comfort" type="checkbox" /> Mode de lecture plus confortable (extraits élargis)</label>
+        </div>
+        <div class="field-group">
+          <label><input id="pref-placeholder" type="checkbox" /> Afficher une illustration de remplacement si aucune image</label>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3>Synchronisation</h3>
+        <div class="field-group">
+          <label for="pref-per-source">Nombre d'articles max par source</label>
+          <select id="pref-per-source" class="select" style="width:100%;">
+            <option value="8">8 articles</option>
+            <option value="12">12 articles</option>
+            <option value="20">20 articles</option>
+            <option value="30">30 articles</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label><input id="pref-autosync" type="checkbox" /> Actualisation automatique au démarrage</label>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_FEEDS = [
-      { name: "Le Parisien", cat: "Actualités", url: "https://feeds.leparisien.fr/leparisien/rss" },
-      { name: "Franceinfo", cat: "Actualités", url: "https://www.francetvinfo.fr/titres.rss" },
-      { name: "20 Minutes", cat: "Locale", url: "https://www.20minutes.fr/feeds/rss-une.xml" },
-      { name: "Numerama", cat: "Tech", url: "https://www.numerama.com/feed/" },
-      { name: "France Inter", cat: "Culture", url: "https://www.radiofrance.fr/franceinter/rss" }
+    const INITIAL_SOURCES = [
+      { id: "le-parisien", name: "Le Parisien", category: "Actualités", url: "https://feeds.leparisien.fr/leparisien/rss", enabled: true },
+      { id: "franceinfo", name: "Franceinfo", category: "Actualités", url: "https://www.francetvinfo.fr/titres.rss", enabled: true },
+      { id: "20-minutes", name: "20 Minutes", category: "Locale", url: "https://www.20minutes.fr/feeds/rss-une.xml", enabled: true },
+      { id: "numerama", name: "Numerama", category: "Technologie", url: "https://www.numerama.com/feed/", enabled: true },
+      { id: "france-inter", name: "France Inter", category: "Culture", url: "https://www.radiofrance.fr/franceinter/rss", enabled: true },
+      { id: "guardian-world", name: "The Guardian World", category: "Médias britanniques", url: "https://www.theguardian.com/world/rss", enabled: true },
+      { id: "guardian-business", name: "The Guardian Business", category: "Médias britanniques", url: "https://www.theguardian.com/uk/business/rss", enabled: true },
+      { id: "financial-times", name: "Financial Times", category: "Économie", url: "https://www.ft.com/rss/home", enabled: true },
+      { id: "les-echos", name: "Les Échos", category: "Économie", url: "https://syndication.lesechos.fr/rss/rss_une.xml", enabled: true }
     ];
 
-    const STORAGE_KEY_FEEDS = "le_fil_rss_feeds_v4";
-    const STORAGE_KEY_THEME = "le_fil_rss_theme_v4";
+    const DEFAULT_PREFS = {
+      theme: "system",
+      fontScale: 1,
+      thumbMode: "side",
+      compact: false,
+      comfort: false,
+      showPlaceholder: true,
+      perSource: 12,
+      autoSync: true
+    };
 
-    const PROXIES = [
-      u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-      u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
-      u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
+    const KEYS = {
+      sources: "le_fil_rss_sources_v5",
+      prefs: "le_fil_rss_prefs_v5",
+      readIds: "le_fil_rss_read_v5",
+      savedMap: "le_fil_rss_saved_v5",
+      cachedArticles: "le_fil_rss_cache_articles_v5",
+      lastSync: "le_fil_rss_last_sync_v5",
+      legacyFeedsV4: "le_fil_rss_feeds_v4",
+      legacyThemeV4: "le_fil_rss_theme_v4"
+    };
+
+    const PUBLIC_FALLBACK_PROXIES = [
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
     ];
 
-    let feeds = loadSavedFeeds();
-    let articles = [];
-    let currentCategory = "Tout";
-    let deferredPrompt = null;
+    let state = {
+      sources: [],
+      prefs: { ...DEFAULT_PREFS },
+      readIds: new Set(),
+      savedMap: {},
+      articles: [],
+      lastSync: "",
+      category: "Tout",
+      filter: "all",
+      sort: "desc",
+      search: "",
+      activeReaderToken: 0,
+      currentReaderArticle: null,
+      deferredInstallPrompt: null,
+      scrollBeforeReader: 0
+    };
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isValidHttpUrl(raw) {
+      if (!raw || typeof raw !== "string") return false;
+      try {
+        const u = new URL(raw.trim());
+        return u.protocol === "http:" || u.protocol === "https:";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function normalizeUrl(raw, base) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+      if (/^(?:javascript|data|vbscript):/i.test(s)) return "";
+      try {
+        const resolved = s.startsWith("//") ? new URL("https:" + s) : new URL(s, base || window.location.href);
+        return (resolved.protocol === "http:" || resolved.protocol === "https:") ? resolved.href : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function stripHtmlToPlain(html) {
+      const box = document.createElement("div");
+      box.innerHTML = String(html || "");
+      box.querySelectorAll("script, style, noscript, iframe").forEach((n) => n.remove());
+      return (box.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    function isTrackingOrBadImage(url) {
+      return /1x1|pixel|tracker|beacon|spacer|doubleclick|googlesyndication|adsystem|badge|favicon/i.test(url);
+    }
+
+    function selectBestImage(candidates, baseUrl) {
+      for (const cand of candidates) {
+        const norm = normalizeUrl(cand, baseUrl);
+        if (norm && !isTrackingOrBadImage(norm)) {
+          return norm;
+        }
+      }
+      return "";
+    }
+
+    function extractImageFromXmlItem(itemEl, baseUrl) {
+      const candidates = [];
+
+      for (const tag of ["content", "thumbnail"]) {
+        for (const el of itemEl.getElementsByTagNameNS("*", tag)) {
+          const u = el.getAttribute("url") || el.getAttribute("src");
+          if (u) candidates.push(u);
+        }
+        for (const el of itemEl.getElementsByTagName("media:" + tag)) {
+          const u = el.getAttribute("url") || el.getAttribute("src");
+          if (u) candidates.push(u);
+        }
+      }
+
+      for (const enc of itemEl.querySelectorAll("enclosure")) {
+        const type = (enc.getAttribute("type") || "").toLowerCase();
+        const url = enc.getAttribute("url");
+        if (url && (!type || type.startsWith("image/") || /\.(jpe?g|png|webp|avif)/i.test(url))) {
+          candidates.push(url);
+        }
+      }
+
+      const descHtml = itemEl.querySelector("description, summary, content")?.textContent || "";
+      const encodedHtml = itemEl.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
+      const combined = descHtml + "\n" + encodedHtml;
+
+      if (combined.trim()) {
+        const tempDoc = new DOMParser().parseFromString(combined, "text/html");
+        for (const img of tempDoc.querySelectorAll("img")) {
+          if (img.getAttribute("src")) candidates.push(img.getAttribute("src"));
+          if (img.getAttribute("data-src")) candidates.push(img.getAttribute("data-src"));
+          const srcset = img.getAttribute("srcset");
+          if (srcset) {
+            const firstEntry = srcset.split(",")[0].trim().split(/\s+/)[0];
+            if (firstEntry) candidates.push(firstEntry);
+          }
+        }
+      }
+
+      return selectBestImage(candidates, baseUrl);
+    }
+
+    function migrateAndLoadState() {
+      let loadedSources = [];
+      try {
+        const v5 = localStorage.getItem(KEYS.sources);
+        if (v5) {
+          const parsed = JSON.parse(v5);
+          if (Array.isArray(parsed)) loadedSources = parsed;
+        }
+      } catch (_) {}
+
+      if (!loadedSources.length) {
+        try {
+          const v4 = localStorage.getItem(KEYS.legacyFeedsV4);
+          if (v4) {
+            const parsedV4 = JSON.parse(v4);
+            if (Array.isArray(parsedV4) && parsedV4.length) {
+              loadedSources = parsedV4.map((f, idx) => ({
+                id: `migrated-${idx}`,
+                name: String(f.name || "Source"),
+                category: String(f.cat || f.category || "Actualités"),
+                url: String(f.url || ""),
+                enabled: true
+              }));
+            }
+          }
+        } catch (_) {}
+      }
+
+      const merged = [...loadedSources];
+      const existingUrls = new Set(merged.map((s) => (s.url || "").trim().toLowerCase()));
+      for (const def of INITIAL_SOURCES) {
+        if (!existingUrls.has(def.url.toLowerCase()) && merged.length === 0) {
+          merged.push({ ...def });
+          existingUrls.add(def.url.toLowerCase());
+        }
+      }
+      state.sources = merged.length ? merged : INITIAL_SOURCES.map((d) => ({ ...d }));
+
+      try {
+        const rawPrefs = localStorage.getItem(KEYS.prefs);
+        if (rawPrefs) {
+          state.prefs = { ...DEFAULT_PREFS, ...JSON.parse(rawPrefs) };
+        }
+        const legacyTheme = localStorage.getItem(KEYS.legacyThemeV4);
+        if (!rawPrefs && (legacyTheme === "light" || legacyTheme === "dark")) {
+          state.prefs.theme = legacyTheme;
+        }
+      } catch (_) {}
+
+      try {
+        const rawRead = JSON.parse(localStorage.getItem(KEYS.readIds) || "[]");
+        if (Array.isArray(rawRead)) state.readIds = new Set(rawRead);
+      } catch (_) {}
+
+      try {
+        const rawSaved = JSON.parse(localStorage.getItem(KEYS.savedMap) || "{}");
+        if (rawSaved && typeof rawSaved === "object") state.savedMap = rawSaved;
+      } catch (_) {}
+
+      try {
+        const rawCached = JSON.parse(localStorage.getItem(KEYS.cachedArticles) || "[]");
+        if (Array.isArray(rawCached)) state.articles = rawCached;
+      } catch (_) {}
+
+      state.lastSync = localStorage.getItem(KEYS.lastSync) || "";
+      persistAllState();
+    }
+
+    function persistAllState() {
+      try {
+        localStorage.setItem(KEYS.sources, JSON.stringify(state.sources));
+        localStorage.setItem(KEYS.prefs, JSON.stringify(state.prefs));
+        localStorage.setItem(KEYS.readIds, JSON.stringify(Array.from(state.readIds)));
+        localStorage.setItem(KEYS.savedMap, JSON.stringify(state.savedMap));
+        localStorage.setItem(KEYS.cachedArticles, JSON.stringify(state.articles.slice(0, 250)));
+        if (state.lastSync) localStorage.setItem(KEYS.lastSync, state.lastSync);
+      } catch (_) {}
+    }
+
+    function applyPreferencesToDom() {
+      const root = document.documentElement;
+      if (state.prefs.theme === "light" || state.prefs.theme === "dark") {
+        root.setAttribute("data-theme", state.prefs.theme);
+      } else {
+        root.removeAttribute("data-theme");
+      }
+
+      const scale = Number(state.prefs.fontScale) || 1;
+      root.style.setProperty("--font-scale", String(scale));
+
+      document.body.classList.toggle("compact-mode", Boolean(state.prefs.compact));
+      document.body.classList.toggle("comfort-mode", Boolean(state.prefs.comfort));
+
+      document.getElementById("pref-theme").value = state.prefs.theme;
+      document.getElementById("pref-font").value = String(scale);
+      document.getElementById("pref-thumb").value = state.prefs.thumbMode;
+      document.getElementById("pref-compact").checked = Boolean(state.prefs.compact);
+      document.getElementById("pref-comfort").checked = Boolean(state.prefs.comfort);
+      document.getElementById("pref-placeholder").checked = Boolean(state.prefs.showPlaceholder);
+      document.getElementById("pref-per-source").value = String(state.prefs.perSource || 12);
+      document.getElementById("pref-autosync").checked = Boolean(state.prefs.autoSync);
+    }
+
+    async function fetchFeedsViaApiOrFallback() {
+      const enabledSources = state.sources.filter((s) => s.enabled !== false && isValidHttpUrl(s.url));
+      if (!enabledSources.length) {
+        return { articles: [], feedStatuses: [], usedFallback: false };
+      }
+
+      try {
+        const res = await fetch("./api/feeds", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sources: enabledSources })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success && Array.isArray(data.articles)) {
+            return { articles: data.articles, feedStatuses: data.feeds || [], usedFallback: false };
+          }
+        }
+      } catch (_) {}
+
+      const fallbackArticles = [];
+      const seen = new Set();
+
+      await Promise.all(
+        enabledSources.map(async (src) => {
+          let xmlText = "";
+          for (const buildProxy of PUBLIC_FALLBACK_PROXIES) {
+            try {
+              const r = await fetch(buildProxy(src.url), { cache: "no-store" });
+              if (r.ok) {
+                xmlText = await r.text();
+                if (xmlText && xmlText.trim().length > 30) break;
+              }
+            } catch (_) {}
+          }
+          if (!xmlText) return;
+
+          const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+          const items = Array.from(doc.querySelectorAll("item, entry")).slice(0, Number(state.prefs.perSource) || 12);
+          for (const item of items) {
+            const title = stripHtmlToPlain(item.querySelector("title")?.textContent || "");
+            const linkEl = item.querySelector("link");
+            const rawLink = linkEl?.getAttribute("href") || linkEl?.textContent || "";
+            const link = normalizeUrl(rawLink, src.url);
+            if (!title || !link || seen.has(link)) continue;
+            seen.add(link);
+
+            const desc = item.querySelector("description, summary, content")?.textContent || "";
+            const pub = item.querySelector("pubDate, published, updated")?.textContent || "";
+            const ts = pub ? Date.parse(pub) || 0 : 0;
+            fallbackArticles.push({
+              id: `${src.id || src.name}::${link}`,
+              title,
+              link,
+              sourceName: src.name,
+              category: src.category || "Actualités",
+              summary: stripHtmlToPlain(desc).slice(0, 260),
+              publishedAt: pub,
+              timestamp: ts,
+              image: extractImageFromXmlItem(item, link)
+            });
+          }
+        })
+      );
+
+      fallbackArticles.sort((a, b) => b.timestamp - a.timestamp);
+      return { articles: fallbackArticles, feedStatuses: [], usedFallback: true };
+    }
+
+    async function syncFeeds(manual = false) {
+      const statusEl = document.getElementById("status-line");
+      const refreshBtn = document.getElementById("refresh-btn");
+      statusEl.textContent = manual ? "Actualisation en cours..." : "Synchronisation des flux...";
+      refreshBtn.disabled = true;
+
+      try {
+        const result = await fetchFeedsViaApiOrFallback();
+        if (result.articles.length > 0) {
+          const limitPerSource = Number(state.prefs.perSource) || 12;
+          const countsBySource = new Map();
+          const trimmed = [];
+          for (const art of result.articles) {
+            const key = art.sourceName || "Source";
+            const c = countsBySource.get(key) || 0;
+            if (c < limitPerSource) {
+              countsBySource.set(key, c + 1);
+              trimmed.push(art);
+            }
+          }
+          state.articles = trimmed;
+          state.lastSync = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+          persistAllState();
+          statusEl.textContent = result.usedFallback
+            ? "Flux chargés (mode secours navigateur sans backend)"
+            : "Flux synchronisés via Cloudflare Pages";
+        } else if (state.articles.length > 0) {
+          statusEl.textContent = "Réseau indisponible : affichage des derniers articles enregistrés.";
+        } else {
+          statusEl.textContent = navigator.onLine
+            ? "Aucun article récupéré pour le moment."
+            : "Aucune connexion réseau.";
+        }
+      } catch (_) {
+        statusEl.textContent = state.articles.length
+          ? "Erreur réseau : derniers articles conservés."
+          : "Erreur de récupération des flux.";
+      } finally {
+        refreshBtn.disabled = false;
+        renderCategoriesBar();
+        renderArticles();
+        updateSyncMeta();
+      }
+    }
+
+    function updateSyncMeta() {
+      const metaEl = document.getElementById("sync-meta");
+      metaEl.textContent = state.lastSync ? `Dernière synchro : ${state.lastSync}` : "";
+    }
+
+    function getAllArticlesPool() {
+      const map = new Map();
+      for (const art of state.articles) {
+        if (art && art.link) map.set(art.link, art);
+      }
+      for (const saved of Object.values(state.savedMap)) {
+        if (saved && saved.link && !map.has(saved.link)) {
+          map.set(saved.link, saved);
+        }
+      }
+      return Array.from(map.values());
+    }
+
+    function renderCategoriesBar() {
+      const bar = document.getElementById("categories-bar");
+      const cats = new Set(["Tout"]);
+      for (const s of state.sources) {
+        if (s.enabled !== false && s.category) cats.add(s.category.trim());
+      }
+      for (const a of getAllArticlesPool()) {
+        if (a.category) cats.add(a.category.trim());
+      }
+      const list = Array.from(cats);
+      if (!list.includes(state.category)) state.category = "Tout";
+
+      bar.innerHTML = list.map((cat) => {
+        const active = cat === state.category ? " active" : "";
+        return `<button type="button" class="cat-pill${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
+      }).join("");
+
+      bar.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.category = btn.getAttribute("data-cat") || "Tout";
+          renderCategoriesBar();
+          renderArticles();
+        });
+      });
+    }
+
+    function getFilteredArticles() {
+      const query = state.search.trim().toLowerCase();
+      const pool = getAllArticlesPool();
+
+      const filtered = pool.filter((art) => {
+        if (state.category !== "Tout" && art.category !== state.category) return false;
+        const isRead = state.readIds.has(art.link);
+        const isSaved = Boolean(state.savedMap[art.link]);
+
+        if (state.filter === "unread" && isRead) return false;
+        if (state.filter === "saved" && !isSaved) return false;
+
+        if (query) {
+          const hay = `${art.title || ""} ${art.summary || ""} ${art.sourceName || ""} ${art.category || ""}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const diff = (b.timestamp || 0) - (a.timestamp || 0);
+        return state.sort === "asc" ? -diff : diff;
+      });
+
+      return filtered;
+    }
+
+    function renderArticles() {
+      const container = document.getElementById("articles-container");
+      const items = getFilteredArticles();
+
+      if (!items.length) {
+        const msg = state.search.trim()
+          ? "Aucun résultat de recherche ne correspond à votre requête."
+          : (state.filter === "saved"
+            ? "Aucun article enregistré dans vos favoris."
+            : (state.filter === "unread"
+              ? "Tous les articles de cette sélection ont été lus."
+              : "Aucun article disponible pour le moment."));
+        container.innerHTML = `<div class="empty-state">${escapeHtml(msg)}</div>`;
+        return;
+      }
+
+      const thumbMode = state.prefs.thumbMode || "side";
+      const showPlaceholder = Boolean(state.prefs.showPlaceholder);
+
+      container.innerHTML = items.map((art) => {
+        const isRead = state.readIds.has(art.link);
+        const isSaved = Boolean(state.savedMap[art.link]);
+        const initials = escapeHtml((art.sourceName || "LF").slice(0, 2).toUpperCase());
+
+        let thumbHtml = "";
+        if (thumbMode !== "none") {
+          const wrapClass = thumbMode === "large" ? "card-thumb-large" : "card-thumb-side";
+          if (art.image && isValidHttpUrl(art.image)) {
+            thumbHtml = `
+              <div class="${wrapClass}">
+                <img src="${escapeHtml(art.image)}" alt="${escapeHtml(art.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';" />
+              </div>`;
+          } else if (showPlaceholder) {
+            thumbHtml = `
+              <div class="${wrapClass}">
+                <div class="placeholder-art">${initials}</div>
+              </div>`;
+          }
+        }
+
+        const sideClass = thumbMode === "side" ? " thumb-side" : "";
+        const readClass = isRead ? " is-read" : "";
+
+        return `
+          <article class="article-card${sideClass}${readClass}" data-link="${escapeHtml(art.link)}">
+            ${thumbHtml}
+            <div class="card-content">
+              <div class="card-top">
+                <span class="card-source">${escapeHtml(art.sourceName)} · ${escapeHtml(art.category || "Actualités")}</span>
+                <span>${escapeHtml(art.publishedAt || "")}</span>
+              </div>
+              <h3 class="article-title">${escapeHtml(art.title)}</h3>
+              <p class="article-desc">${escapeHtml(art.summary || "")}</p>
+              <div class="card-footer">
+                <div class="badges">
+                  ${isRead ? `<span class="badge">Lu</span>` : `<span class="badge">Non lu</span>`}
+                  ${isSaved ? `<span class="badge saved">Favori</span>` : ""}
+                </div>
+                <div class="card-actions" onclick="event.stopPropagation();">
+                  <button type="button" class="btn small action-toggle-read" data-link="${escapeHtml(art.link)}">${isRead ? "Marquer non lu" : "Marquer lu"}</button>
+                  <button type="button" class="btn small action-toggle-save" data-link="${escapeHtml(art.link)}">${isSaved ? "Retirer" : "Favori"}</button>
+                </div>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      container.querySelectorAll(".article-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const link = card.getAttribute("data-link");
+          const found = getAllArticlesPool().find((a) => a.link === link);
+          if (found) openReader(found);
+        });
+      });
+
+      container.querySelectorAll(".action-toggle-read").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const link = btn.getAttribute("data-link");
+          if (!link) return;
+          if (state.readIds.has(link)) state.readIds.delete(link);
+          else state.readIds.add(link);
+          persistAllState();
+          renderArticles();
+        });
+      });
+
+      container.querySelectorAll(".action-toggle-save").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const link = btn.getAttribute("data-link");
+          const art = getAllArticlesPool().find((a) => a.link === link);
+          if (!link || !art) return;
+          if (state.savedMap[link]) delete state.savedMap[link];
+          else state.savedMap[link] = art;
+          persistAllState();
+          renderArticles();
+        });
+      });
+    }
+
+    function sanitizeExtractedHtml(rawHtml, baseUrl) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(String(rawHtml || ""), "text/html");
+      const allowed = new Set(["P", "H2", "H3", "H4", "UL", "OL", "LI", "BLOCKQUOTE", "FIGURE", "FIGCAPTION", "IMG", "STRONG", "EM", "BR"]);
+
+      function cleanNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return document.createTextNode(node.textContent || "");
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return null;
+
+        const tag = node.tagName.toUpperCase();
+        if (!allowed.has(tag)) {
+          const frag = document.createDocumentFragment();
+          for (const child of Array.from(node.childNodes)) {
+            const c = cleanNode(child);
+            if (c) frag.appendChild(c);
+          }
+          return frag;
+        }
+
+        const el = document.createElement(tag.toLowerCase());
+        if (tag === "IMG") {
+          const src = normalizeUrl(node.getAttribute("src") || node.getAttribute("data-src") || "", baseUrl);
+          if (!src || isTrackingOrBadImage(src)) return null;
+          el.setAttribute("src", src);
+          el.setAttribute("alt", String(node.getAttribute("alt") || ""));
+          el.setAttribute("loading", "lazy");
+          el.setAttribute("referrerpolicy", "no-referrer");
+          return el;
+        }
+
+        for (const child of Array.from(node.childNodes)) {
+          const c = cleanNode(child);
+          if (c) el.appendChild(c);
+        }
+        return el;
+      }
+
+      const outFrag = document.createDocumentFragment();
+      for (const topChild of Array.from(doc.body.childNodes)) {
+        const cleaned = cleanNode(topChild);
+        if (cleaned) outFrag.appendChild(cleaned);
+      }
+
+      const holder = document.createElement("div");
+      holder.appendChild(outFrag);
+      return holder.innerHTML;
+    }
+
+    function updateReaderSaveButton() {
+      const art = state.currentReaderArticle;
+      const btn = document.getElementById("reader-save-btn");
+      if (!art) return;
+      const saved = Boolean(state.savedMap[art.link]);
+      btn.textContent = saved ? "Enregistré ✓" : "Sauvegarder";
+    }
+
+    async function openReader(art) {
+      state.scrollBeforeReader = window.scrollY || 0;
+      state.currentReaderArticle = art;
+      const token = ++state.activeReaderToken;
+
+      if (art.link) {
+        state.readIds.add(art.link);
+        persistAllState();
+        renderArticles();
+      }
+
+      const modal = document.getElementById("reader-modal");
+      const heroEl = document.getElementById("reader-hero");
+      const noticeEl = document.getElementById("reader-notice");
+      const proseEl = document.getElementById("reader-prose");
+      const progressEl = document.getElementById("read-progress");
+
+      document.getElementById("reader-kicker").textContent = `${art.sourceName} · ${art.category || "Actualités"}`;
+      document.getElementById("reader-title").textContent = art.title;
+      document.getElementById("reader-meta").textContent = art.publishedAt || "";
+      document.getElementById("reader-orig-link").href = isValidHttpUrl(art.link) ? art.link : "#";
+      updateReaderSaveButton();
+
+      progressEl.style.width = "0%";
+      noticeEl.hidden = true;
+      noticeEl.textContent = "";
+
+      if (art.image && isValidHttpUrl(art.image)) {
+        heroEl.src = art.image;
+        heroEl.alt = art.title;
+        heroEl.classList.add("visible");
+        heroEl.onerror = () => heroEl.classList.remove("visible");
+      } else {
+        heroEl.removeAttribute("src");
+        heroEl.classList.remove("visible");
+      }
+
+      proseEl.innerHTML = `<p>Chargement du contenu éditorial complet...</p>`;
+      modal.classList.add("open");
+      modal.scrollTop = 0;
+
+      if (!isValidHttpUrl(art.link)) {
+        noticeEl.hidden = false;
+        noticeEl.textContent = "URL d'article indisponible. Affichage du résumé RSS uniquement.";
+        proseEl.innerHTML = `<p>${escapeHtml(art.summary || "Aucun résumé disponible.")}</p>`;
+        return;
+      }
+
+      try {
+        const apiUrl = `./api/article?url=${encodeURIComponent(art.link)}`;
+        const res = await fetch(apiUrl);
+        if (token !== state.activeReaderToken) return;
+
+        if (!res.ok) {
+          throw new Error(`Erreur serveur (${res.status})`);
+        }
+
+        const data = await res.json();
+        if (token !== state.activeReaderToken) return;
+
+        if (data && data.success && data.contentHtml) {
+          if (data.title) {
+            document.getElementById("reader-title").textContent = data.title;
+          }
+          const metaParts = [];
+          if (data.byline) metaParts.push(data.byline);
+          if (data.publishedTime || art.publishedAt) metaParts.push(data.publishedTime || art.publishedAt);
+          document.getElementById("reader-meta").textContent = metaParts.join(" · ");
+
+          if (data.image && isValidHttpUrl(data.image) && !heroEl.classList.contains("visible")) {
+            heroEl.src = data.image;
+            heroEl.alt = data.title || art.title;
+            heroEl.classList.add("visible");
+            heroEl.onerror = () => heroEl.classList.remove("visible");
+          }
+
+          if (data.notice) {
+            noticeEl.hidden = false;
+            noticeEl.textContent = data.notice;
+          }
+
+          proseEl.innerHTML = sanitizeExtractedHtml(data.contentHtml, data.canonicalUrl || art.link);
+        } else {
+          noticeEl.hidden = false;
+          noticeEl.textContent = (data && data.error)
+            ? `${data.error} — Voici le résumé du flux RSS.`
+            : "Texte intégral non disponible dans le lecteur. Voici le résumé du flux RSS.";
+          proseEl.innerHTML = `<p>${escapeHtml(art.summary || "Aucun extrait disponible pour cet article.")}</p>`;
+        }
+      } catch (_) {
+        if (token !== state.activeReaderToken) return;
+        noticeEl.hidden = false;
+        noticeEl.textContent = "Impossible d'extraire le texte intégral (service distant indisponible ou paywall). Voici le résumé RSS :";
+        proseEl.innerHTML = `<p>${escapeHtml(art.summary || "Aucun extrait disponible.")}</p>`;
+      }
+    }
+
+    function closeReader() {
+      state.activeReaderToken++;
+      document.getElementById("reader-modal").classList.remove("open");
+      window.scrollTo({ top: state.scrollBeforeReader, behavior: "instant" });
+    }
+
+    function renderSourcesList() {
+      const container = document.getElementById("sources-list");
+      container.innerHTML = state.sources.map((src, index) => `
+        <div class="source-item">
+          <div class="source-head">
+            <div>
+              <strong>${escapeHtml(src.name)}</strong>
+              <span style="color:var(--text-muted);font-size:0.8rem;"> · ${escapeHtml(src.category)}</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn small toggle-src" data-idx="${index}">${src.enabled !== false ? "Activée" : "Désactivée"}</button>
+              <button type="button" class="btn small edit-src" data-idx="${index}">Modifier</button>
+              <button type="button" class="btn small del-src" data-idx="${index}">Supprimer</button>
+            </div>
+          </div>
+          <div class="source-url">${escapeHtml(src.url)}</div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".toggle-src").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          if (!state.sources[idx]) return;
+          state.sources[idx].enabled = state.sources[idx].enabled === false ? true : false;
+          persistAllState();
+          renderSourcesList();
+          renderCategoriesBar();
+          syncFeeds(true);
+        });
+      });
+
+      container.querySelectorAll(".edit-src").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          const current = state.sources[idx];
+          if (!current) return;
+          const nextName = prompt("Nom du média :", current.name);
+          if (nextName === null) return;
+          const nextCat = prompt("Catégorie :", current.category);
+          if (nextCat === null) return;
+          const nextUrl = prompt("URL du flux RSS/Atom :", current.url);
+          if (nextUrl === null) return;
+          if (!isValidHttpUrl(nextUrl.trim())) {
+            alert("URL invalide (HTTP ou HTTPS requis).");
+            return;
+          }
+          state.sources[idx] = {
+            ...current,
+            name: nextName.trim() || current.name,
+            category: nextCat.trim() || current.category,
+            url: nextUrl.trim()
+          };
+          persistAllState();
+          renderSourcesList();
+          renderCategoriesBar();
+          syncFeeds(true);
+        });
+      });
+
+      container.querySelectorAll(".del-src").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          state.sources.splice(idx, 1);
+          persistAllState();
+          renderSourcesList();
+          renderCategoriesBar();
+          renderArticles();
+        });
+      });
+    }
+
+    function exportOpml() {
+      const outlines = state.sources.map((s) =>
+        `    <outline type="rss" text="${escapeHtml(s.name)}" title="${escapeHtml(s.name)}" category="${escapeHtml(s.category)}" xmlUrl="${escapeHtml(s.url)}" />`
+      ).join("\n");
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>Le Fil RSS — Subscriptions</title></head>\n  <body>\n${outlines}\n  </body>\n</opml>\n`;
+      const blob = new Blob([xml], { type: "text/xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "le-fil-rss-sources.opml";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importOpmlText(xmlText) {
+      const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+      const outlines = Array.from(doc.querySelectorAll("outline[xmlUrl]"));
+      const existingUrls = new Set(state.sources.map((s) => s.url.toLowerCase()));
+      let added = 0;
+
+      for (const el of outlines) {
+        const feedUrl = (el.getAttribute("xmlUrl") || "").trim();
+        if (!isValidHttpUrl(feedUrl) || existingUrls.has(feedUrl.toLowerCase())) continue;
+        const name = (el.getAttribute("title") || el.getAttribute("text") || new URL(feedUrl).hostname).trim();
+        const category = (el.getAttribute("category") || "Actualités").trim();
+        state.sources.push({
+          id: `opml-${Date.now()}-${added}`,
+          name,
+          category,
+          url: feedUrl,
+          enabled: true
+        });
+        existingUrls.add(feedUrl.toLowerCase());
+        added++;
+      }
+
+      persistAllState();
+      renderSourcesList();
+      renderCategoriesBar();
+      if (added > 0) syncFeeds(true);
+      return added;
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", () => syncFeeds(true));
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.getAttribute("data-filter") || "all";
+        renderArticles();
+      });
+    });
+
+    document.getElementById("sort-select").addEventListener("change", (e) => {
+      state.sort = e.target.value === "asc" ? "asc" : "desc";
+      renderArticles();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.search = e.target.value || "";
+      renderArticles();
+    });
+
+    document.getElementById("close-reader-btn").addEventListener("click", closeReader);
+
+    document.getElementById("reader-save-btn").addEventListener("click", () => {
+      const art = state.currentReaderArticle;
+      if (!art || !art.link) return;
+      if (state.savedMap[art.link]) delete state.savedMap[art.link];
+      else state.savedMap[art.link] = art;
+      persistAllState();
+      updateReaderSaveButton();
+      renderArticles();
+    });
+
+    document.getElementById("reader-modal").addEventListener("scroll", (e) => {
+      const el = e.currentTarget;
+      const maxScroll = el.scrollHeight - el.clientHeight;
+      const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (el.scrollTop / maxScroll) * 100)) : 0;
+      document.getElementById("read-progress").style.width = `${pct}%`;
+    });
+
+    document.getElementById("sources-btn").addEventListener("click", () => {
+      renderSourcesList();
+      document.getElementById("sources-modal").classList.add("open");
+    });
+
+    document.getElementById("close-sources-btn").addEventListener("click", () => {
+      document.getElementById("sources-modal").classList.remove("open");
+    });
+
+    document.getElementById("restore-sources-btn").addEventListener("click", () => {
+      const existingByUrl = new Map(state.sources.map((s) => [s.url.toLowerCase(), s]));
+      for (const def of INITIAL_SOURCES) {
+        if (!existingByUrl.has(def.url.toLowerCase())) {
+          state.sources.push({ ...def });
+        }
+      }
+      persistAllState();
+      renderSourcesList();
+      renderCategoriesBar();
+      syncFeeds(true);
+    });
+
+    document.getElementById("test-source-btn").addEventListener("click", async () => {
+      const urlVal = document.getElementById("src-url").value.trim();
+      const resBox = document.getElementById("source-test-result");
+      if (!isValidHttpUrl(urlVal)) {
+        resBox.textContent = "Veuillez saisir une URL HTTP ou HTTPS valide.";
+        return;
+      }
+      resBox.textContent = "Test du flux en cours...";
+      try {
+        const r = await fetch(`./api/feeds?url=${encodeURIComponent(urlVal)}`);
+        if (r.ok) {
+          const data = await r.json();
+          if (data && data.success) {
+            resBox.textContent = `Flux valide : ${data.articleCount || 0} article(s) détecté(s).`;
+            return;
+          }
+        }
+      } catch (_) {}
+      resBox.textContent = "Test serveur indisponible ici ; la source pourra être vérifiée lors de la synchronisation.";
+    });
+
+    document.getElementById("source-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("src-name").value.trim();
+      const category = document.getElementById("src-cat").value.trim();
+      const url = document.getElementById("src-url").value.trim();
+      if (!name || !category || !isValidHttpUrl(url)) return;
+      state.sources.push({
+        id: `src-${Date.now()}`,
+        name,
+        category,
+        url,
+        enabled: true
+      });
+      persistAllState();
+      e.target.reset();
+      document.getElementById("source-test-result").textContent = "Source ajoutée.";
+      renderSourcesList();
+      renderCategoriesBar();
+      syncFeeds(true);
+    });
+
+    document.getElementById("export-opml-btn").addEventListener("click", exportOpml);
+
+    document.getElementById("import-opml-input").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const added = importOpmlText(text);
+      alert(`${added} nouvelle(s) source(s) importée(s).`);
+      e.target.value = "";
+    });
+
+    document.getElementById("settings-btn").addEventListener("click", () => {
+      applyPreferencesToDom();
+      document.getElementById("settings-modal").classList.add("open");
+    });
+
+    document.getElementById("close-settings-btn").addEventListener("click", () => {
+      document.getElementById("settings-modal").classList.remove("open");
+    });
+
+    document.getElementById("reset-prefs-btn").addEventListener("click", () => {
+      if (!confirm("Réinitialiser les préférences d'affichage ?")) return;
+      state.prefs = { ...DEFAULT_PREFS };
+      persistAllState();
+      applyPreferencesToDom();
+      renderArticles();
+    });
+
+    ["pref-theme", "pref-font", "pref-thumb", "pref-compact", "pref-comfort", "pref-placeholder", "pref-per-source", "pref-autosync"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        state.prefs.theme = document.getElementById("pref-theme").value;
+        state.prefs.fontScale = Number(document.getElementById("pref-font").value) || 1;
+        state.prefs.thumbMode = document.getElementById("pref-thumb").value;
+        state.prefs.compact = document.getElementById("pref-compact").checked;
+        state.prefs.comfort = document.getElementById("pref-comfort").checked;
+        state.prefs.showPlaceholder = document.getElementById("pref-placeholder").checked;
+        state.prefs.perSource = Number(document.getElementById("pref-per-source").value) || 12;
+        state.prefs.autoSync = document.getElementById("pref-autosync").checked;
+        persistAllState();
+        applyPreferencesToDom();
+        renderArticles();
+      });
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      document.getElementById("install-btn").hidden = false;
+    });
+
+    document.getElementById("install-btn").addEventListener("click", async () => {
+      if (!state.deferredInstallPrompt) return;
+      state.deferredInstallPrompt.prompt();
+      await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      document.getElementById("install-btn").hidden = true;
+    });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -408,348 +1707,18 @@
       });
     }
 
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("install-btn").hidden = false;
-    });
-
-    document.getElementById("install-btn").addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("install-btn").hidden = true;
-    });
-
-    function applySavedTheme() {
-      const saved = localStorage.getItem(STORAGE_KEY_THEME);
-      if (saved === "light" || saved === "dark") {
-        document.documentElement.setAttribute("data-theme", saved);
-      }
+    migrateAndLoadState();
+    applyPreferencesToDom();
+    renderCategoriesBar();
+    renderArticles();
+    updateSyncMeta();
+    if (state.prefs.autoSync) {
+      syncFeeds(false);
+    } else {
+      document.getElementById("status-line").textContent = state.articles.length
+        ? "Prêt (actualisation automatique désactivée)."
+        : "Prêt. Appuyez sur Actualiser pour charger vos flux.";
     }
-    applySavedTheme();
-
-    document.getElementById("theme-btn").addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme");
-      const next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem(STORAGE_KEY_THEME, next);
-    });
-
-    function loadSavedFeeds() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_FEEDS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
-        }
-      } catch (_) {}
-      return [...DEFAULT_FEEDS];
-    }
-
-    function saveFeeds() {
-      localStorage.setItem(STORAGE_KEY_FEEDS, JSON.stringify(feeds));
-    }
-
-    async function fetchRemoteText(targetUrl) {
-      for (const makeProxy of PROXIES) {
-        try {
-          const res = await fetch(makeProxy(targetUrl), { cache: "no-store" });
-          if (res.ok) {
-            const text = await res.text();
-            if (text && text.trim().length > 30) return text;
-          }
-        } catch (_) {}
-      }
-      throw new Error("Flux inaccessible");
-    }
-
-    function normalizeUrl(raw, base) {
-      if (!raw) return "";
-      const s = raw.trim().replace(/^http:\/\//i, "https://");
-      if (s.startsWith("//")) return "https:" + s;
-      if (/^https?:\/\//i.test(s)) return s;
-      try {
-        return new URL(s, base).href;
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function pickBestXmlImage(item, baseUrl) {
-      const urls = [];
-      for (const localName of ["content", "thumbnail"]) {
-        for (const node of item.getElementsByTagNameNS("*", localName)) {
-          const u = normalizeUrl(node.getAttribute("url"), baseUrl);
-          if (u) urls.push(u);
-        }
-        for (const node of item.getElementsByTagName("media:" + localName)) {
-          const u = normalizeUrl(node.getAttribute("url"), baseUrl);
-          if (u) urls.push(u);
-        }
-      }
-      for (const enc of item.querySelectorAll("enclosure")) {
-        const type = (enc.getAttribute("type") || "").toLowerCase();
-        const u = normalizeUrl(enc.getAttribute("url"), baseUrl);
-        if (u && (!type || type.startsWith("image/") || /\.(jpe?g|png|webp|avif)/i.test(u))) {
-          urls.push(u);
-        }
-      }
-      const desc = item.querySelector("description")?.textContent || "";
-      const encoded = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
-      const combined = desc + "\n" + encoded;
-      const imgRegex = /<img[^>]+(?:src|data-src)=["']([^"']+)["']/gi;
-      let match;
-      while ((match = imgRegex.exec(combined)) !== null) {
-        const u = normalizeUrl(match[1], baseUrl);
-        if (u) urls.push(u);
-      }
-      const valid = urls.filter(u => !/1x1|pixel|tracker|spacer|favicon|logo-small/i.test(u));
-      return valid[0] || "";
-    }
-
-    function stripHtml(html) {
-      const div = document.createElement("div");
-      div.innerHTML = html || "";
-      return (div.textContent || "").replace(/\s+/g, " ").trim();
-    }
-
-    function formatDate(dateStr) {
-      if (!dateStr) return "";
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return "";
-      return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    async function refreshAllFeeds() {
-      const statusEl = document.getElementById("status-text");
-      const countEl = document.getElementById("count-text");
-      statusEl.textContent = "Actualisation des flux en cours...";
-      countEl.textContent = "";
-
-      const results = await Promise.allSettled(
-        feeds.map(async feed => {
-          const xmlText = await fetchRemoteText(feed.url);
-          const xml = new DOMParser().parseFromString(xmlText, "text/xml");
-          const items = Array.from(xml.querySelectorAll("item, entry"));
-          return items.slice(0, 14).map(item => {
-            const title = stripHtml(item.querySelector("title")?.textContent || "");
-            const linkNode = item.querySelector("link");
-            const rawLink = linkNode?.getAttribute("href") || linkNode?.textContent || "";
-            const link = normalizeUrl(rawLink, feed.url);
-            const desc = item.querySelector("description, summary, content")?.textContent || "";
-            const pub = item.querySelector("pubDate, published, updated")?.textContent || "";
-            const ts = pub ? new Date(pub).getTime() || 0 : 0;
-            return {
-              title,
-              link,
-              source: feed.name,
-              cat: feed.cat,
-              dateStr: formatDate(pub),
-              timestamp: ts,
-              summary: stripHtml(desc).slice(0, 200),
-              image: pickBestXmlImage(item, feed.url)
-            };
-          }).filter(a => a.title);
-        })
-      );
-
-      const merged = [];
-      for (const r of results) {
-        if (r.status === "fulfilled") merged.push(...r.value);
-      }
-
-      merged.sort((a, b) => b.timestamp - a.timestamp);
-      articles = merged;
-
-      renderChips();
-      renderFeedList();
-
-      statusEl.textContent = articles.length ? "À jour" : "Aucun article chargé.";
-      countEl.textContent = articles.length ? `${articles.length} articles` : "";
-    }
-
-    function renderChips() {
-      const cats = ["Tout", ...new Set(feeds.map(f => f.cat))];
-      if (!cats.includes(currentCategory)) currentCategory = "Tout";
-      const bar = document.getElementById("chips-bar");
-      bar.innerHTML = "";
-      for (const cat of cats) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (cat === currentCategory ? " active" : "");
-        btn.textContent = cat;
-        btn.addEventListener("click", () => {
-          currentCategory = cat;
-          renderChips();
-          renderFeedList();
-        });
-        bar.appendChild(btn);
-      }
-    }
-
-    function renderFeedList() {
-      const list = document.getElementById("feed-list");
-      const filtered = currentCategory === "Tout"
-        ? articles
-        : articles.filter(a => a.cat === currentCategory);
-
-      list.innerHTML = "";
-      for (const art of filtered) {
-        const card = document.createElement("article");
-        card.className = "article-card";
-        card.addEventListener("click", () => openReader(art));
-
-        if (art.image) {
-          const wrap = document.createElement("div");
-          wrap.className = "thumb-wrap";
-          const img = document.createElement("img");
-          img.loading = "lazy";
-          img.referrerPolicy = "no-referrer";
-          img.src = art.image;
-          img.alt = art.title;
-          img.addEventListener("error", () => wrap.remove());
-          wrap.appendChild(img);
-          card.appendChild(wrap);
-        }
-
-        const body = document.createElement("div");
-        body.className = "card-body";
-
-        const kicker = document.createElement("div");
-        kicker.className = "card-kicker";
-        kicker.textContent = `${art.source} · ${art.cat}`;
-        if (art.dateStr) {
-          const t = document.createElement("span");
-          t.className = "time";
-          t.textContent = ` · ${art.dateStr}`;
-          kicker.appendChild(t);
-        }
-
-        const h3 = document.createElement("h3");
-        h3.className = "card-title";
-        h3.textContent = art.title;
-
-        const p = document.createElement("p");
-        p.className = "card-desc";
-        p.textContent = art.summary;
-
-        body.appendChild(kicker);
-        body.appendChild(h3);
-        body.appendChild(p);
-        card.appendChild(body);
-        list.appendChild(card);
-      }
-    }
-
-    async function openReader(art) {
-      const modal = document.getElementById("reader-modal");
-      const imgEl = document.getElementById("reader-img");
-      const bodyEl = document.getElementById("reader-body");
-
-      document.getElementById("reader-source").textContent = `${art.source} · ${art.cat}`;
-      document.getElementById("reader-title").textContent = art.title;
-      document.getElementById("open-original").href = art.link || "#";
-
-      imgEl.classList.remove("visible");
-      imgEl.removeAttribute("src");
-      bodyEl.innerHTML = `<p>${art.summary || "Chargement de l'article..."}</p>`;
-      modal.classList.add("open");
-
-      if (art.image) {
-        imgEl.src = art.image;
-        imgEl.alt = art.title;
-        imgEl.classList.add("visible");
-        imgEl.addEventListener("error", () => imgEl.classList.remove("visible"), { once: true });
-      }
-
-      if (!art.link) return;
-
-      try {
-        const htmlText = await fetchRemoteText(art.link);
-        const doc = new DOMParser().parseFromString(htmlText, "text/html");
-
-        if (!art.image) {
-          const og = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]')?.getAttribute("content") || "";
-          const ogUrl = normalizeUrl(og, art.link);
-          if (ogUrl) {
-            imgEl.src = ogUrl;
-            imgEl.alt = art.title;
-            imgEl.classList.add("visible");
-            imgEl.addEventListener("error", () => imgEl.classList.remove("visible"), { once: true });
-          }
-        }
-
-        const paragraphs = Array.from(doc.querySelectorAll("article p, main p, .article-body p, p"))
-          .map(p => stripHtml(p.innerHTML))
-          .filter(t => t.length >= 60)
-          .slice(0, 15);
-
-        if (paragraphs.length >= 2) {
-          bodyEl.innerHTML = paragraphs.map(t => `<p>${t}</p>`).join("");
-        }
-      } catch (_) {}
-    }
-
-    function renderFeedsManager() {
-      const container = document.getElementById("feeds-manager-list");
-      container.innerHTML = "";
-      feeds.forEach((f, idx) => {
-        const row = document.createElement("div");
-        row.className = "feed-row";
-        row.innerHTML = `<div><strong>${f.name}</strong> <span style="color:var(--text-muted);font-size:0.85rem;">(${f.cat})</span></div>`;
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "icon-btn";
-        del.textContent = "Supprimer";
-        del.addEventListener("click", () => {
-          feeds.splice(idx, 1);
-          saveFeeds();
-          renderFeedsManager();
-          refreshAllFeeds();
-        });
-        row.appendChild(del);
-        container.appendChild(row);
-      });
-    }
-
-    document.getElementById("add-feed-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("feed-name").value.trim();
-      const cat = document.getElementById("feed-cat").value.trim();
-      const url = document.getElementById("feed-url").value.trim();
-      if (!name || !cat || !url) return;
-      feeds.push({ name, cat, url });
-      saveFeeds();
-      e.target.reset();
-      renderFeedsManager();
-      refreshAllFeeds();
-    });
-
-    document.getElementById("reset-feeds").addEventListener("click", () => {
-      feeds = [...DEFAULT_FEEDS];
-      saveFeeds();
-      renderFeedsManager();
-      refreshAllFeeds();
-    });
-
-    document.getElementById("feeds-btn").addEventListener("click", () => {
-      renderFeedsManager();
-      document.getElementById("feeds-modal").classList.add("open");
-    });
-
-    document.getElementById("close-feeds").addEventListener("click", () => {
-      document.getElementById("feeds-modal").classList.remove("open");
-    });
-
-    document.getElementById("close-reader").addEventListener("click", () => {
-      document.getElementById("reader-modal").classList.remove("open");
-    });
-
-    document.getElementById("refresh-btn").addEventListener("click", refreshAllFeeds);
-
-    refreshAllFeeds();
   </script>
 </body>
 </html>
