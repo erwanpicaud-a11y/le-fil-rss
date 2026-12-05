@@ -1,197 +1,470 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Le Fil — votre veille mobile</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<style>
-:root{
-  color-scheme:light;
-  --bg:#f4f6f8;--panel:#ffffff;--panel2:#edf1f4;--ink:#17212b;--muted:#64748b;--line:#e2e8f0;
-  --accent:#087f75;--accent2:#dff4ef;--hot:#ef8354;--danger:#c83e3e;--shadow:0 8px 24px #0f172a0d;
-  --font-scale:1;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
-}
-body.dark{
-  color-scheme:dark;
-  --bg:#0d1420;--panel:#151e2b;--panel2:#202b39;--ink:#edf4f7;--muted:#9aa9b8;--line:#293646;
-  --accent:#5bd2bd;--accent2:#173b39;--hot:#ffab83;--danger:#f27878;--shadow:0 10px 28px #0004;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink)}
-body{font:calc(15px * var(--font-scale))/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .2s;padding-bottom:calc(74px + var(--safe-bottom))}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
-
-/* En-tête mobile-first */
-.masthead{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding-top:var(--safe-top)}
-.head-inner{max-width:860px;margin:auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
-.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
-.logo-mark{width:38px;height:38px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;letter-spacing:-1.5px;font-size:.95rem}
-.logo h1{font-size:1.05rem;margin:0;letter-spacing:-.04em;line-height:1.1}
-.logo small{display:block;color:var(--muted);font-size:.7rem}
-.search{flex:1;position:relative;min-width:0}
-.search input{width:100%;height:40px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 12px 8px 34px;font-size:.92rem}
-.search:before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);font-size:1.25rem;color:var(--muted);pointer-events:none}
-.head-actions{display:flex;gap:6px;flex-shrink:0}
-.iconbtn,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 13px;font-weight:650;min-height:40px}
-.iconbtn{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:1.08rem}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
-.btn.sm{padding:6px 10px;font-size:.78rem;border-radius:9px;min-height:34px}
-
-/* Conteneur principal centré format mobile / tablette */
-.shell{max-width:860px;margin:auto;padding:14px 14px 24px}
-.mainhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
-.mainhead h2{margin:0;font-size:1.35rem;letter-spacing:-.04em;line-height:1.15}
-.mainhead p{margin:4px 0 0;color:var(--muted);font-size:.82rem}
-.tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.tools select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:7px 10px;min-height:38px;font-size:.84rem}
-
-/* Rubriques défilables au doigt */
-.chips-bar{position:sticky;top:calc(60px + var(--safe-top));z-index:19;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);margin:0 -14px 12px;padding:8px 14px}
-.chips{display:flex;gap:7px;overflow-x:auto;padding:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:.81rem;font-weight:700;flex-shrink:0;min-height:36px}
-.chip.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-
-.status{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:.76rem;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}
-.status strong{color:var(--ink)}
-
-/* Cartes d'articles & vignettes */
-.feed{display:grid;gap:12px}
-.story{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;transition:opacity .2s,border-color .2s}
-.story.no-thumb{grid-template-columns:minmax(0,1fr)}
-.story.large-thumb{grid-template-columns:minmax(0,1fr);gap:10px}
-.story.large-thumb .thumb{width:100%;height:175px;order:-1;border-radius:12px}
-.story.read{opacity:.64}
-.story:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.story-main{min-width:0}
-.storymeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.source{font-size:.69rem;text-transform:uppercase;letter-spacing:.06em;font-weight:850;color:var(--accent)}
-.cat-pill{font-size:.66rem;padding:2px 7px;border-radius:999px;background:var(--panel2);color:var(--muted);font-weight:700}
-.dot{width:3px;height:3px;border-radius:50%;background:var(--muted)}
-.date{font-size:.71rem;color:var(--muted)}
-.story h3{margin:0 0 6px;font-size:1rem;line-height:1.34;letter-spacing:-.015em;overflow-wrap:anywhere}
-.story h3 button{border:0;background:none;color:inherit;padding:0;text-align:left;font:inherit;width:100%}
-.story h3 button:hover{color:var(--accent)}
-.excerpt{margin:0;color:var(--muted);font-size:.84rem;line-height:1.48;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-body.compact .excerpt{display:none}
-body.compact .story{padding:11px 13px}
-.thumb{width:92px;height:92px;border-radius:12px;background:var(--panel2);object-fit:cover;align-self:start;display:block}
-.thumb.empty{display:grid;place-items:center;color:var(--muted);font-size:1.35rem;font-weight:800;letter-spacing:-.04em;background:linear-gradient(135deg,var(--panel2),color-mix(in srgb,var(--accent2) 55%,var(--panel2)))}
-.storyfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.76rem;color:var(--muted)}
-.storyfoot button{border:0;background:none;color:var(--muted);padding:4px 0;font-weight:700;min-height:30px}
-.storyfoot button:hover,.storyfoot button.saved{color:var(--hot)}
-.storyfoot .open{color:var(--accent)}
-
-.empty{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:32px 18px;text-align:center;color:var(--muted)}
-.empty h3{color:var(--ink);margin:0 0 6px}
-.footer{color:var(--muted);font-size:.74rem;text-align:center;padding:24px 0 8px}
-
-/* Barre de navigation inférieure fixe pour usage à une main sur mobile */
-.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--panel) 95%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.bnav{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.7rem;font-weight:750;position:relative;min-height:48px}
-.bnav .ico{font-size:1.12rem;line-height:1}
-.bnav.active{background:var(--accent2);color:var(--accent)}
-.bnav .badge{position:absolute;top:4px;right:18%;background:var(--accent);color:#fff;font-size:.63rem;font-weight:800;padding:1px 5px;border-radius:999px;line-height:1.2}
-
-/* Tiroirs (Sources & Réglages) */
-.overlay{position:fixed;inset:0;background:#07101dcc;z-index:35;display:none;align-items:flex-end;justify-content:center}
-.overlay.open{display:flex}
-.drawer{background:var(--panel);color:var(--ink);width:min(760px,100%);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + var(--safe-bottom));border:1px solid var(--line)}
-.drawerhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.drawer h2{margin:0;font-size:1.22rem}
-.drawer p{color:var(--muted);font-size:.84rem;margin:5px 0 14px}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{border:0;background:none;color:var(--muted);padding:10px 9px;font-weight:800;border-bottom:2px solid transparent;white-space:nowrap;font-size:.84rem}
-.tab.active{color:var(--accent);border-color:var(--accent)}
-
-.source-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.source-toolbar .mini-actions{display:flex;gap:6px;flex-wrap:wrap}
-.source-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-.source-info{min-width:0;flex:1}
-.source-row strong{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.88rem}
-.source-row small{display:block;color:var(--muted);font-size:.71rem;overflow-wrap:anywhere;margin-top:2px}
-.source-note{display:block;color:var(--muted);font-size:.7rem;font-style:italic;margin-top:2px}
-.source-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.source-row input[type="checkbox"],.setting-row input[type="checkbox"]{accent-color:var(--accent);width:20px;height:20px;cursor:pointer}
-.mini-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;font-size:.74rem;font-weight:700;min-height:34px}
-.mini-btn.del{color:var(--danger)}
-.edit-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-.edit-box h3{margin:0 0 8px;font-size:.94rem}
-.doc-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.82rem;line-height:1.58}
-.doc-box h3{margin:0 0 8px;font-size:.95rem}
-.doc-box ul{margin:6px 0 12px;padding-left:18px}
-.doc-box li{margin-bottom:5px}
-
-/* Panneau Réglages */
-.setting-group{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
-.setting-group h3{margin:0 0 8px;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
-.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-.setting-row:last-child{border-bottom:0;padding-bottom:2px}
-.setting-row label{font-weight:700;font-size:.88rem;display:block}
-.setting-row small{display:block;color:var(--muted);font-size:.75rem;margin-top:1px}
-.setting-row select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:38px;font-size:.84rem}
-
-.formrow{margin:11px 0}
-.formrow label{display:block;font-size:.78rem;font-weight:800;margin-bottom:5px}
-.formrow input,.formrow select,.formrow textarea{width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;font-size:.92rem}
-.rowbuttons{display:flex;gap:8px;flex-wrap:wrap}
-
-/* Lecteur d'article plein écran mobile */
-.reader{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:45;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(32px + var(--safe-bottom))}
-.reader.open{display:block}
-.readerbar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:calc(10px + var(--safe-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.readerarticle{max-width:720px;margin:20px auto;padding:0 16px 40px}
-.readerarticle h2{font-size:clamp(1.38rem,5vw,2.1rem);line-height:1.18;letter-spacing:-.04em;margin:8px 0 14px}
-.readerarticle .hero{width:100%;max-height:320px;object-fit:cover;border-radius:14px;margin-bottom:16px}
-.readerarticle .body{white-space:pre-line;line-height:1.75;font-size:1.02rem}
-
-.toast{position:fixed;bottom:calc(82px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:999px;z-index:60;font-size:.8rem;font-weight:750;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
-.toast.show{opacity:1}
-
-@media(min-width:861px){
-  body{padding-bottom:36px}
-  .bottombar{max-width:520px;left:50%;transform:translateX(-50%);bottom:14px;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-  .toast{bottom:86px}
-}
-@media(max-width:420px){
-  .logo small{display:none}
-  .head-inner{padding:9px 11px;gap:8px}
-  .shell{padding:12px 11px 20px}
-  .story{padding:12px;grid-template-columns:minmax(0,1fr) 80px;gap:10px}
-  .thumb{width:80px;height:80px}
-  .mainhead h2{font-size:1.22rem}
-  .chips-bar{margin:0 -11px 10px;padding:7px 11px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10131a" />
+  <title>Le Fil RSS</title>
+  <style>
+    :root {
+      --bg: #10131a;
+      --surface: #181d27;
+      --surface-2: #222938;
+      --text: #f3f5f9;
+      --muted: #9aa4b6;
+      --accent: #3b82f6;
+      --border: #2c3547;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(16, 19, 26, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .app-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn[hidden] { display: none; }
+    .topics-bar {
+      position: sticky;
+      top: 56px;
+      z-index: 35;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: thin;
+    }
+    .topic-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .topic-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .main-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .status-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .card {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .card-thumb {
+      width: 116px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--surface-2);
+      flex: 0 0 116px;
+    }
+    .card-content { flex: 1 1 auto; min-width: 0; }
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .card-excerpt {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .reader-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg);
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .reader-modal.open { display: block; }
+    .reader-box {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .reader-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .reader-hero {
+      display: none;
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    .reader-hero.visible { display: block; }
+    .reader-text p { margin: 0 0 12px; }
+  </style>
 </head>
 <body>
-<header class="masthead"><div class="head-inner">
-  <div class="logo"><div class="logo-mark">LF.</div><div><h1>Le Fil</h1><small>Veille mobile</small></div></div>
-  <label class="search"><input id="search" type="search" placeholder="Rechercher…" aria-label="Rechercher"></label>
-  <div class="head-actions">
-    <button class="iconbtn" id="openSettingsBtn" title="Réglages" aria-label="Réglages">⚙</button>
-    <button class="iconbtn" id="theme" title="Changer de thème" aria-label="Changer de thème">☾</button>
-  </div>
-</div></header>
+  <header class="app-header">
+    <h1 class="app-title">Le Fil RSS</h1>
+    <div class="header-actions">
+      <button id="install-btn" class="btn" type="button" hidden>Installer</button>
+      <button id="refresh-btn" class="btn primary" type="button">Actualiser</button>
+    </div>
+  </header>
 
-<div class="shell">
-  <main>
-    <div class="mainhead">
-      <div><h2 id="pageTitle">Votre fil d'actualité</h2><p id="pageSub">L'essentiel de vos sources, du plus récent au plus ancien.</p></div>
-      <div class="tools">
-        <select id="sort" aria-label="Ordre de tri"><option value="new">Récents</option><option value="old">Anciens</option></select>
-        <button class="btn" id="refresh" aria-label="Actualiser les flux">↻</button>
+  <nav id="topics-bar" class="topics-bar" aria-label="Rubriques"></nav>
+
+  <main class="main-wrap">
+    <div id="status-line" class="status-line">Initialisation…</div>
+    <div id="articles-list"></div>
+  </main>
+
+  <div id="reader-modal" class="reader-modal" role="dialog" aria-modal="true">
+    <div class="reader-box">
+      <div class="reader-toolbar">
+        <button id="close-reader-btn" class="btn" type="button">← Retour</button>
+        <a id="source-link" class="btn" href="#" target="_blank" rel="noopener noreferrer">Voir l'article</a>
+      </div>
+      <div id="reader-meta" class="card-meta"></div>
+      <h2 id="reader-title" style="margin:0 0 8px;"></h2>
+      <img id="reader-hero" class="reader-hero" alt="" />
+      <div id="reader-text" class="reader-text"></div>
+    </div>
+  </div>
+
+  <script>
+    const FEEDS = [
+      { name: "Le Parisien", cat: "Actualités", url: "https://feeds.leparisien.fr/leparisien/rss" },
+      { name: "Franceinfo", cat: "Actualités", url: "https://www.francetvinfo.fr/titres.rss" },
+      { name: "20 Minutes", cat: "Locale", url: "https://www.20minutes.fr/feeds/rss-une.xml" },
+      { name: "Numerama", cat: "Tech", url: "https://www.numerama.com/feed/" }
+    ];
+
+    const PROXIES = [
+      u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      u => `https://corsproxy.io/?${encodeURIComponent(u)}`
+    ];
+
+    let allArticles = [];
+    let activeTopic = "Tout";
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("install-btn");
+      if (btn) btn.hidden = false;
+    });
+
+    document.getElementById("install-btn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("install-btn").hidden = true;
+    });
+
+    if ("serviceWorker" in navigator) {
+      const swCode = `
+        self.addEventListener("install", e => self.skipWaiting());
+        self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+        self.addEventListener("fetch", e => {
+          if (e.request.mode === "navigate") {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          }
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    async function fetchText(targetUrl) {
+      for (const buildProxy of PROXIES) {
+        try {
+          const resp = await fetch(buildProxy(targetUrl), { cache: "no-store" });
+          if (resp.ok) {
+            const txt = await resp.text();
+            if (txt && txt.trim().length > 20) return txt;
+          }
+        } catch (_) {}
+      }
+      throw new Error("Source inaccessible");
+    }
+
+    function cleanUrl(rawUrl, baseUrl) {
+      if (!rawUrl) return "";
+      const trimmed = rawUrl.trim();
+      if (/^\/\//i.test(trimmed)) return "https:" + trimmed;
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      try {
+        return new URL(trimmed, baseUrl).href;
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function extractFeedImage(item, feedUrl) {
+      const candidates = [];
+      for (const tag of ["content", "thumbnail"]) {
+        const nodes = item.getElementsByTagNameNS("*", tag);
+        for (const n of nodes) {
+          const u = cleanUrl(n.getAttribute("url"), feedUrl);
+          if (u) candidates.push(u);
+        }
+      }
+      const enc = item.querySelector("enclosure[url]");
+      if (enc) {
+        const u = cleanUrl(enc.getAttribute("url"), feedUrl);
+        if (u) candidates.push(u);
+      }
+      const desc = item.querySelector("description")?.textContent || "";
+      const encoded = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
+      const htmlBlob = desc + " " + encoded;
+      const imgMatch = htmlBlob.match(/<img[^>]+src=["']([^"']+)["']/i);
+      if (imgMatch) {
+        const u = cleanUrl(imgMatch[1], feedUrl);
+        if (u) candidates.push(u);
+      }
+      return candidates.find(u => !/pixel|tracker|1x1|logo|icon/i.test(u)) || candidates[0] || "";
+    }
+
+    function htmlToPlainText(rawHtml) {
+      const box = document.createElement("div");
+      box.innerHTML = rawHtml || "";
+      return (box.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    async function loadAllFeeds() {
+      const status = document.getElementById("status-line");
+      status.textContent = "Chargement des flux…";
+      const collected = [];
+
+      for (const feed of FEEDS) {
+        try {
+          const xmlStr = await fetchText(feed.url);
+          const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+          const items = Array.from(doc.querySelectorAll("item"));
+          for (const item of items.slice(0, 12)) {
+            const title = htmlToPlainText(item.querySelector("title")?.textContent || "");
+            const link = cleanUrl(item.querySelector("link")?.textContent || "", feed.url);
+            const desc = item.querySelector("description")?.textContent || "";
+            const pubDate = item.querySelector("pubDate")?.textContent || "";
+            if (!title) continue;
+            collected.push({
+              title,
+              link,
+              source: feed.name,
+              cat: feed.cat,
+              date: pubDate,
+              excerpt: htmlToPlainText(desc).slice(0, 180),
+              image: extractFeedImage(item, feed.url)
+            });
+          }
+        } catch (_) {}
+      }
+
+      allArticles = collected;
+      renderTopics();
+      renderArticles();
+      status.textContent = allArticles.length
+        ? `${allArticles.length} articles chargés`
+        : "Aucun flux récupéré pour le moment (réessayez ou vérifiez votre connexion).";
+    }
+
+    function renderTopics() {
+      const topics = ["Tout", ...new Set(FEEDS.map(f => f.cat))];
+      const bar = document.getElementById("topics-bar");
+      bar.innerHTML = "";
+      for (const topic of topics) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic-chip" + (topic === activeTopic ? " active" : "");
+        btn.textContent = topic;
+        btn.addEventListener("click", () => {
+          activeTopic = topic;
+          renderTopics();
+          renderArticles();
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function renderArticles() {
+      const list = document.getElementById("articles-list");
+      const items = activeTopic === "Tout"
+        ? allArticles
+        : allArticles.filter(a => a.cat === activeTopic);
+
+      list.innerHTML = "";
+      for (const art of items) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.addEventListener("click", () => openArticle(art));
+
+        if (art.image) {
+          const img = document.createElement("img");
+          img.className = "card-thumb";
+          img.loading = "lazy";
+          img.src = art.image;
+          img.alt = art.title;
+          img.addEventListener("error", () => { img.remove(); });
+          card.appendChild(img);
+        }
+
+        const content = document.createElement("div");
+        content.className = "card-content";
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        meta.textContent = `${art.source} · ${art.cat}`;
+
+        const h3 = document.createElement("h3");
+        h3.className = "card-title";
+        h3.textContent = art.title;
+
+        const p = document.createElement("p");
+        p.className = "card-excerpt";
+        p.textContent = art.excerpt;
+
+        content.appendChild(meta);
+        content.appendChild(h3);
+        content.appendChild(p);
+        card.appendChild(content);
+        list.appendChild(card);
+      }
+    }
+
+    async function openArticle(art) {
+      const modal = document.getElementById("reader-modal");
+      const hero = document.getElementById("reader-hero");
+      const textBox = document.getElementById("reader-text");
+
+      document.getElementById("reader-title").textContent = art.title;
+      document.getElementById("reader-meta").textContent = `${art.source}${art.date ? " · " + art.date : ""}`;
+      document.getElementById("source-link").href = art.link || "#";
+
+      hero.classList.remove("visible");
+      hero.removeAttribute("src");
+      textBox.innerHTML = `<p>${art.excerpt || "Lecture de l'article…"}</p>`;
+      modal.classList.add("open");
+
+      if (!art.link) return;
+
+      try {
+        const htmlStr = await fetchText(art.link);
+        const doc = new DOMParser().parseFromString(htmlStr, "text/html");
+
+        if (!art.image) {
+          const og = doc.querySelector('meta[property="og:image"]')?.getAttribute("content") || "";
+          const foundImg = cleanUrl(og, art.link);
+          if (foundImg) {
+            hero.src = foundImg;
+            hero.alt = art.title;
+            hero.classList.add("visible");
+            hero.addEventListener("error", () => hero.classList.remove("visible"), { once: true });
+          }
+        } else {
+          hero.src = art.image;
+          hero.alt = art.title;
+          hero.classList.add("visible");
+          hero.addEventListener("error", () => hero.classList.remove("visible"), { once: true });
+        }
+
+        const paragraphs = Array.from(doc.querySelectorAll("article p, main p, p"))
+          .map(p => htmlToPlainText(p.innerHTML))
+          .filter(t => t.length >= 55)
+          .slice(0, 14);
+
+        if (paragraphs.length >= 2) {
+          textBox.innerHTML = paragraphs.map(t => `<p>${t}</p>`).join("");
+        }
+      } catch (_) {
+        if (art.image) {
+          hero.src = art.image;
+          hero.alt = art.title;
+          hero.classList.add("visible");
+          hero.addEventListener("error", () => hero.classList.remove("visible"), { once: true });
+        }
+      }
+    }
+
+    document.getElementById("close-reader-btn").addEventListener("click", () => {
+      document.getElementById("reader-modal").classList.remove("open");
+    });
+    document.getElementById("refresh-btn").addEventListener("click", loadAllFeeds);
+
+    loadAllFeeds();
+  </script>
+</body>
+</html>
+l="Actualiser les flux">↻</button>
       </div>
     </div>
     <div class="chips-bar" id="chipsBar"><div class="chips" id="chips"></div></div>
