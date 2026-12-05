@@ -116,7 +116,7 @@ function extractImageFromBlock(blockXml, baseUrl) {
 function extractTagValue(blockXml, tagNames) {
   for (const tag of tagNames) {
     const escaped = tag.replace(/:/g, "\\:");
-    const rx = new RegExp(`<${escaped}(?:\s[^>]*)?>([\s\S]*?)<\/${escaped}>`, "i");
+    const rx = new RegExp(`<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escaped}>`, "i");
     const m = rx.exec(blockXml);
     if (m && m[1]) return m[1];
   }
@@ -137,10 +137,30 @@ function extractAtomLink(blockXml, baseUrl) {
     }
   }
   const textLink = extractTagValue(blockXml, ["link"]);
-  return normalizeUrl(textLink, baseUrl);
+  const normalizedLink = normalizeUrl(textLink, baseUrl);
+  if (normalizedLink) return normalizedLink;
+
+  const guidM = /<guid[^>]*isPermaLink=["']true["'][^>]*>([\s\S]*?)<\/guid>/i.exec(blockXml);
+  if (guidM && guidM[1]) {
+    return normalizeUrl(guidM[1], baseUrl);
+  }
+  return "";
+}
+
+function isLikelyHtmlDocument(text) {
+  const sample = String(text || "").trim().slice(0, 600).toLowerCase();
+  return (
+    sample.startsWith("<!doctype html") ||
+    sample.startsWith("<html") ||
+    (sample.includes("<html") && sample.includes("<body") && !sample.includes("<rss") && !sample.includes("<feed"))
+  );
 }
 
 function parseFeedXml(xmlText, sourceMeta) {
+  if (isLikelyHtmlDocument(xmlText)) {
+    throw new Error("Page HTML reçue au lieu d'un flux RSS/Atom.");
+  }
+
   const items = [];
   const itemMatches = xmlText.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) || [];
 
@@ -160,7 +180,7 @@ function parseFeedXml(xmlText, sourceMeta) {
     const rawDate = extractTagValue(block, ["pubDate", "published", "updated", "dc:date"]);
     const dateText = plainText(rawDate);
     const parsedTs = dateText ? Date.parse(dateText) : NaN;
-    const timestamp = Number.isFinite(parsedTs) ? parsedTs : 0;
+    const timestamp = Number.isFinite(parsedTs) ? parsedTs : Date.now();
     const image = extractImageFromBlock(block, link || sourceMeta.url);
 
     items.push({
@@ -193,8 +213,9 @@ async function fetchFeedWithRedirects(url, timeoutMs = 8000, maxRedirects = 4) {
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "User-Agent": "LeFilRSS/1.0",
-          "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
+          "User-Agent": "Mozilla/5.0 (compatible; LeFilRSS/1.0; +https://workers.dev)",
+          "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+          "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8"
         }
       });
 
@@ -439,7 +460,7 @@ async function fetchArticlePage(targetUrl, timeoutMs = 9000, maxRedirects = 4) {
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "User-Agent": "LeFilRSSReader/1.0",
+          "User-Agent": "Mozilla/5.0 (compatible; LeFilRSSReader/1.0)",
           "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
           "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.7"
         }
