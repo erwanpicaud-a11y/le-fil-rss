@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Le Fil" />
   <title>Le Fil — Votre revue de presse</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -19,8 +16,7 @@
       --surface-alt: #efece4;
       --text: #1a1917;
       --text-muted: #66625a;
-      --accent: #c0392b;
-      --accent-soft: rgba(192, 57, 43, 0.12);
+      --accent: #e05646;
       --border: #e3dfd5;
       --shadow: 0 2px 10px rgba(26, 25, 23, 0.06);
       --header-h: 58px;
@@ -34,7 +30,6 @@
         --text: #f1efe9;
         --text-muted: #9c988e;
         --accent: #e05646;
-        --accent-soft: rgba(224, 86, 70, 0.16);
         --border: #2c313a;
         --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
       }
@@ -45,10 +40,8 @@
       --surface: #1b1e23;
       --surface-alt: #252930;
       --text: #f1efe9;
-      --muted: #9c988e;
       --text-muted: #9c988e;
       --accent: #e05646;
-      --accent-soft: rgba(224, 86, 70, 0.16);
       --border: #2c313a;
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
     }
@@ -65,7 +58,6 @@
       min-height: 100%;
     }
 
-    /* En-tête éditorial fixe */
     .topbar {
       position: sticky;
       top: 0;
@@ -80,17 +72,10 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-
     .brand-title {
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -125,7 +110,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
     }
 
     .icon-btn.primary {
@@ -136,7 +120,6 @@
 
     .icon-btn[hidden] { display: none; }
 
-    /* Barre de rubriques collée sous l'en-tête (ligne de flottaison) */
     .chips-bar {
       position: sticky;
       top: var(--header-h);
@@ -163,7 +146,6 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
 
     .chip.active {
@@ -172,7 +154,6 @@
       color: #ffffff;
     }
 
-    /* Conteneur principal */
     .container {
       max-width: 820px;
       margin: 0 auto;
@@ -189,7 +170,6 @@
       margin-bottom: 12px;
     }
 
-    /* Cartes d'articles */
     .article-card {
       display: flex;
       gap: 14px;
@@ -201,10 +181,7 @@
       margin-bottom: 12px;
       box-shadow: var(--shadow);
       cursor: pointer;
-      transition: transform 0.1s ease;
     }
-
-    .article-card:active { transform: scale(0.992); }
 
     .thumb-wrap {
       flex: 0 0 112px;
@@ -213,9 +190,7 @@
       border-radius: 10px;
       overflow: hidden;
       background: var(--surface-alt);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-shrink: 0;
     }
 
     .thumb-wrap img {
@@ -225,19 +200,12 @@
       display: block;
     }
 
-    .card-body {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
+    .card-body { flex: 1 1 auto; min-width: 0; }
 
     .card-kicker {
-      display: flex;
-      align-items: center;
-      gap: 6px;
       font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
       color: var(--accent);
       margin-bottom: 4px;
     }
@@ -246,7 +214,6 @@
       color: var(--text-muted);
       font-weight: 500;
       text-transform: none;
-      letter-spacing: 0;
     }
 
     .card-title {
@@ -268,7 +235,6 @@
       overflow: hidden;
     }
 
-    /* Modale de lecture */
     .modal {
       display: none;
       position: fixed;
@@ -324,14 +290,9 @@
     }
     .reader-img.visible { display: block; }
 
-    .reader-body {
-      font-size: 1.02rem;
-      line-height: 1.68;
-      color: var(--text);
-    }
+    .reader-body { font-size: 1.02rem; line-height: 1.68; }
     .reader-body p { margin: 0 0 14px; }
 
-    /* Panneau gestion des flux */
     .feed-row {
       display: flex;
       justify-content: space-between;
@@ -372,7 +333,7 @@
     </div>
     <div class="topbar-actions">
       <button id="install-btn" class="icon-btn" type="button" hidden>Installer</button>
-      <button id="theme-btn" class="icon-btn" type="button" title="Changer de thème">Thème</button>
+      <button id="theme-btn" class="icon-btn" type="button">Thème</button>
       <button id="feeds-btn" class="icon-btn" type="button">Flux</button>
       <button id="refresh-btn" class="icon-btn primary" type="button">Actualiser</button>
     </div>
@@ -382,13 +343,12 @@
 
   <main class="container">
     <div class="status-bar">
-      <span id="status-text">Chargement de votre revue de presse…</span>
+      <span id="status-text">Chargement de votre revue de presse...</span>
       <span id="count-text"></span>
     </div>
     <div id="feed-list"></div>
   </main>
 
-  <!-- Lecteur d'article -->
   <div id="reader-modal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-header">
       <button id="close-reader" class="icon-btn" type="button">← Retour</button>
@@ -402,7 +362,6 @@
     </div>
   </div>
 
-  <!-- Gestion des flux RSS -->
   <div id="feeds-modal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-header">
       <button id="close-feeds" class="icon-btn" type="button">← Retour</button>
@@ -443,14 +402,12 @@
     let currentCategory = "Tout";
     let deferredPrompt = null;
 
-    // Enregistrement du Service Worker externe ./sw.js (compatible GitHub Pages)
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // Gestion du bouton d'installation PWA
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
       deferredPrompt = e;
@@ -465,7 +422,6 @@
       document.getElementById("install-btn").hidden = true;
     });
 
-    // Gestion du thème clair / sombre
     function applySavedTheme() {
       const saved = localStorage.getItem(STORAGE_KEY_THEME);
       if (saved === "light" || saved === "dark") {
@@ -523,43 +479,32 @@
 
     function pickBestXmlImage(item, baseUrl) {
       const urls = [];
-
-      // 1. media:content & media:thumbnail (avec ou sans namespace)
       for (const localName of ["content", "thumbnail"]) {
-        const nsNodes = item.getElementsByTagNameNS("*", localName);
-        for (const node of nsNodes) {
+        for (const node of item.getElementsByTagNameNS("*", localName)) {
           const u = normalizeUrl(node.getAttribute("url"), baseUrl);
           if (u) urls.push(u);
         }
-        const rawNodes = item.getElementsByTagName("media:" + localName);
-        for (const node of rawNodes) {
+        for (const node of item.getElementsByTagName("media:" + localName)) {
           const u = normalizeUrl(node.getAttribute("url"), baseUrl);
           if (u) urls.push(u);
         }
       }
-
-      // 2. enclosure (très fréquent sur Le Parisien, Franceinfo, etc.)
-      const enclosures = item.querySelectorAll("enclosure");
-      for (const enc of enclosures) {
+      for (const enc of item.querySelectorAll("enclosure")) {
         const type = (enc.getAttribute("type") || "").toLowerCase();
         const u = normalizeUrl(enc.getAttribute("url"), baseUrl);
         if (u && (!type || type.startsWith("image/") || /\.(jpe?g|png|webp|avif)/i.test(u))) {
           urls.push(u);
         }
       }
-
-      // 3. Balises <img> dans description ou content:encoded
       const desc = item.querySelector("description")?.textContent || "";
       const encoded = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
-      const combined = desc + "
-" + encoded;
+      const combined = desc + "\n" + encoded;
       const imgRegex = /<img[^>]+(?:src|data-src)=["']([^"']+)["']/gi;
       let match;
       while ((match = imgRegex.exec(combined)) !== null) {
         const u = normalizeUrl(match[1], baseUrl);
         if (u) urls.push(u);
       }
-
       const valid = urls.filter(u => !/1x1|pixel|tracker|spacer|favicon|logo-small/i.test(u));
       return valid[0] || "";
     }
@@ -580,7 +525,7 @@
     async function refreshAllFeeds() {
       const statusEl = document.getElementById("status-text");
       const countEl = document.getElementById("count-text");
-      statusEl.textContent = "Actualisation des flux en cours…";
+      statusEl.textContent = "Actualisation des flux en cours...";
       countEl.textContent = "";
 
       const results = await Promise.allSettled(
@@ -621,9 +566,7 @@
       renderChips();
       renderFeedList();
 
-      statusEl.textContent = articles.length
-        ? "À jour"
-        : "Aucun article chargé (vérifiez votre connexion ou réessayez).";
+      statusEl.textContent = articles.length ? "À jour" : "Aucun article chargé.";
       countEl.textContent = articles.length ? `${articles.length} articles` : "";
     }
 
@@ -680,7 +623,7 @@
         if (art.dateStr) {
           const t = document.createElement("span");
           t.className = "time";
-          t.textContent = `· ${art.dateStr}`;
+          t.textContent = ` · ${art.dateStr}`;
           kicker.appendChild(t);
         }
 
@@ -711,7 +654,7 @@
 
       imgEl.classList.remove("visible");
       imgEl.removeAttribute("src");
-      bodyEl.innerHTML = `<p>${art.summary || "Chargement de l'article…"}</p>`;
+      bodyEl.innerHTML = `<p>${art.summary || "Chargement de l'article..."}</p>`;
       modal.classList.add("open");
 
       if (art.image) {
@@ -749,7 +692,6 @@
       } catch (_) {}
     }
 
-    // Gestionnaire de flux
     function renderFeedsManager() {
       const container = document.getElementById("feeds-manager-list");
       container.innerHTML = "";
@@ -809,948 +751,5 @@
 
     refreshAllFeeds();
   </script>
-</body>
-</html>
-world',
-    name: 'The Guardian – World',
-    url: 'https://www.theguardian.com/world/rss',
-    category: 'Médias britanniques',
-    enabled: true,
-    note: 'Flux RSS officiel The Guardian — World'
-  },
-  {
-    id: 'guardian-business',
-    name: 'The Guardian – Business',
-    url: 'https://www.theguardian.com/uk/business/rss',
-    category: 'Médias britanniques',
-    enabled: true,
-    note: 'Flux RSS officiel The Guardian — Business'
-  },
-  {
-    id: 'ft',
-    name: 'Financial Times',
-    url: 'https://www.ft.com/rss/home',
-    category: 'Économie',
-    enabled: true,
-    note: 'Flux RSS officiel Financial Times — Home'
-  },
-
-  // Économie
-  {
-    id: 'lesechos',
-    name: 'Les Échos',
-    url: 'https://syndication.lesechos.fr/rss/rss_une.xml',
-    category: 'Économie',
-    enabled: true,
-    note: 'Flux RSS officiel Les Échos — À la une'
-  },
-
-  // Technologie
-  {
-    id: 'numerama',
-    name: 'Numerama',
-    url: 'https://www.numerama.com/feed/',
-    category: 'Technologie',
-    enabled: true,
-    note: 'Flux RSS officiel Numerama'
-  }
-];
-
-const DEFAULT_PREFS = {
-  thumbMode: 'side',       // 'side' | 'large' | 'none'
-  showPlaceholder: true,   // affiche un bloc initiales si pas d'image dans le flux
-  compact: false,          // masque les extraits
-  fontSize: '1',           // facteur d'échelle police
-  perSource: 12,           // nombre d'articles max par flux
-  autoSync: true           // synchronisation automatique au démarrage
-};
-
-function cloneDefaults() {
-  return DEFAULT_SOURCES.map(s => ({ ...s }));
-}
-
-function deduplicateSources(list) {
-  const seenUrls = new Set();
-  const seenIds = new Set();
-  const out = [];
-  for (const item of list) {
-    if (!item || !item.url || !item.name) continue;
-    const normUrl = String(item.url).trim();
-    if (seenUrls.has(normUrl)) continue;
-    seenUrls.add(normUrl);
-    let id = String(item.id || '').trim() || ('src-' + out.length);
-    if (seenIds.has(id)) id = id + '-' + out.length;
-    seenIds.add(id);
-    out.push({
-      id,
-      name: String(item.name).trim(),
-      url: normUrl,
-      category: String(item.category || 'Actualités France').trim(),
-      enabled: item.enabled !== false,
-      note: String(item.note || '').trim()
-    });
-  }
-  return out;
-}
-
-function loadAndMigrateState() {
-  try {
-    const rawV3 = localStorage.getItem(STORAGE_KEY);
-    if (rawV3) {
-      const parsed = JSON.parse(rawV3);
-      const validSources = Array.isArray(parsed?.sources) && parsed.sources.length
-        ? deduplicateSources(parsed.sources)
-        : cloneDefaults();
-      return {
-        sources: validSources,
-        articles: Array.isArray(parsed?.articles) ? parsed.articles : [],
-        read: Array.isArray(parsed?.read) ? parsed.read : [],
-        saved: Array.isArray(parsed?.saved) ? parsed.saved : [],
-        dark: !!parsed?.dark,
-        view: ['all', 'unread', 'saved'].includes(parsed?.view) ? parsed.view : 'all',
-        category: parsed?.category || 'Toutes',
-        prefs: { ...DEFAULT_PREFS, ...(parsed?.prefs || {}) }
-      };
-    }
-
-    for (const oldKey of [...LEGACY_KEYS].reverse()) {
-      const rawOld = localStorage.getItem(oldKey);
-      if (rawOld) {
-        const old = JSON.parse(rawOld);
-        const customOld = Array.isArray(old?.sources)
-          ? old.sources.filter(s => String(s?.id || '').startsWith('custom-') || String(s?.id || '').startsWith('opml-'))
-          : [];
-        const migratedSources = deduplicateSources([...cloneDefaults(), ...customOld]);
-        const freshState = {
-          sources: migratedSources,
-          articles: [],
-          read: Array.isArray(old?.read) ? old.read : [],
-          saved: Array.isArray(old?.saved) ? old.saved : [],
-          dark: !!old?.dark,
-          view: ['all', 'unread', 'saved'].includes(old?.view) ? old.view : 'all',
-          category: 'Toutes',
-          prefs: { ...DEFAULT_PREFS }
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState));
-        return freshState;
-      }
-    }
-  } catch {
-    // Repli propre
-  }
-
-  return {
-    sources: cloneDefaults(),
-    articles: [],
-    read: [],
-    saved: [],
-    dark: false,
-    view: 'all',
-    category: 'Toutes',
-    prefs: { ...DEFAULT_PREFS }
-  };
-}
-
-let state = loadAndMigrateState();
-let syncing = false;
-let editingSourceId = null;
-let currentReaderArticleId = null;
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
-}[c]));
-
-function persist() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    toast('Stockage local saturé');
-  }
-}
-
-function toast(s) {
-  const t = $('toast');
-  t.textContent = s;
-  t.classList.add('show');
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => t.classList.remove('show'), 2300);
-}
-
-function initialsOf(name) {
-  return String(name || 'LF')
-    .replace(/[–—-]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(w => w[0].toUpperCase())
-    .join('') || 'LF';
-}
-
-function dateLabel(s) {
-  const d = new Date(s);
-  if (!Number.isFinite(d.getTime())) return 'Date inconnue';
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit'
-  }).format(d);
-}
-
-function strip(s = '') {
-  const d = new DOMParser().parseFromString(String(s), 'text/html');
-  return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
-}
-
-function normalizeImageUrl(rawUrl, baseUrl) {
-  if (!rawUrl) return '';
-  let u = String(rawUrl).trim().replace(/&amp;/g, '&');
-  if (u.startsWith('//')) u = 'https:' + u;
-  else if (u.startsWith('/') && baseUrl) {
-    try { u = new URL(u, baseUrl).href; } catch { return ''; }
-  }
-  if (!/^https?:\/\//i.test(u)) return '';
-  // Écarter les pixels de suivi 1x1 ou icônes Google News génériques minuscules
-  if (/gstatic\.com\/.*favicon|1x1\.gif|pixel\./i.test(u)) return '';
-  return u;
-}
-
-function imageFrom(item, baseUrl) {
-  const candidates = [
-    item.thumbnail,
-    item.enclosure?.link,
-    item.enclosure?.url,
-    item.image?.url,
-    item.image
-  ];
-  for (const c of candidates) {
-    const clean = normalizeImageUrl(typeof c === 'string' ? c : '', baseUrl);
-    if (clean) return clean;
-  }
-  const html = String(item.content || item.description || item.summary || '');
-  const imgMatches = [...html.matchAll(/<img[^>]+(?:src|data-src)=["']([^"']+)["']/gi)];
-  for (const m of imgMatches) {
-    const clean = normalizeImageUrl(m[1], baseUrl);
-    if (clean) return clean;
-  }
-  return '';
-}
-
-function cleanArticle(src, item, i) {
-  const title = strip(item.title);
-  if (!title) return null;
-  const raw = item.content || item.description || item.summary || '';
-  const content = strip(raw);
-  let url = item.link || src.url;
-  if (typeof url === 'object') url = url.href || url._ || src.url;
-  const dt = new Date(item.pubDate || item.published || item.updated || Date.now());
-  const published = Number.isFinite(dt.getTime()) ? dt.toISOString() : new Date().toISOString();
-  return {
-    id: `${src.id}-${encodeURIComponent(String(url))}-${i}`,
-    sourceId: src.id,
-    sourceName: src.name,
-    category: src.category,
-    title,
-    excerpt: content.slice(0, 220),
-    content: content || title,
-    url: String(url),
-    published,
-    image: imageFrom(item, String(url))
-  };
-}
-
-function extractXmlImage(el, baseUrl) {
-  const mediaTags = ['content', 'thumbnail'];
-  for (const tag of mediaTags) {
-    const nodes = el.getElementsByTagNameNS('*', tag);
-    for (const node of nodes) {
-      const u = normalizeImageUrl(node.getAttribute('url') || node.textContent, baseUrl);
-      if (u) return u;
-    }
-  }
-  for (const enc of el.querySelectorAll('enclosure')) {
-    const type = (enc.getAttribute('type') || '').toLowerCase();
-    const u = normalizeImageUrl(enc.getAttribute('url'), baseUrl);
-    if (u && (!type || type.startsWith('image/'))) return u;
-  }
-  const imageNode = el.querySelector('image url, image');
-  if (imageNode) {
-    const u = normalizeImageUrl(imageNode.textContent, baseUrl);
-    if (u) return u;
-  }
-  return '';
-}
-
-function pickBestXmlImage(el, baseUrl) {
-  const tagNames = ['content', 'thumbnail', 'group'];
-  for (const tag of tagNames) {
-    const nodes = el.getElementsByTagNameNS('*', tag);
-    for (const node of nodes) {
-      const u = normalizeImageUrl(node.getAttribute('url') || node.textContent, baseUrl);
-      if (u) return u;
-    }
-  }
-  for (const enc of el.querySelectorAll('enclosure')) {
-    const type = (enc.getAttribute('type') || '').toLowerCase();
-    const u = normalizeImageUrl(enc.getAttribute('url'), baseUrl);
-    if (u && (!type || type.startsWith('image/'))) return u;
-  }
-  const imageNode = el.querySelector('image url, image');
-  if (imageNode) {
-    const u = normalizeImageUrl(imageNode.textContent, baseUrl);
-    if (u) return u;
-  }
-  return '';
-}
-
-async function fetchSource(src) {
-  const limit = Number(state.prefs.perSource) || 12;
-
-  // 1. Proxy XML direct AllOrigins (préserve media:content, media:thumbnail, content:encoded et enclosure)
-  try {
-    const u = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(src.url);
-    const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
-    if (r.ok) {
-      const xml = await r.text();
-      const doc = new DOMParser().parseFromString(xml, 'application/xml');
-      if (!doc.querySelector('parsererror')) {
-        const items = [...doc.querySelectorAll('item, entry')].slice(0, limit).map((el, i) => {
-          const get = q => el.querySelector(q)?.textContent || '';
-          const link = el.querySelector('link');
-          const href = link?.getAttribute('href') || link?.textContent || src.url;
-          const enc = el.getElementsByTagNameNS('*', 'encoded')[0]?.textContent || get('content') || get('description') || get('summary');
-          const img = pickBestXmlImage(el, href);
-          return cleanArticle(src, {
-            title: get('title'),
-            content: enc,
-            link: href,
-            pubDate: get('pubDate') || get('published') || get('updated') || get('date'),
-            thumbnail: img
-          }, i);
-        }).filter(Boolean);
-        if (items.length) return items;
-      }
-    }
-  } catch {
-    // Bascule sur rss2json
-  }
-
-  // 2. Proxy de secours : rss2json
-  const u = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.url);
-  const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
-  if (!r.ok) throw Error('Flux indisponible');
-  const j = await r.json();
-  if (j.status !== 'ok' || !Array.isArray(j.items)) throw Error('Réponse invalide');
-  return j.items.slice(0, limit).map((x, i) => cleanArticle(src, x, i)).filter(Boolean);
-}
-
-function extractReadableTextFromHtml(htmlText, fallbackText) {
-  try {
-    const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-    doc.querySelectorAll('script, style, nav, header, footer, aside, noscript, iframe, form, button, svg, [role="navigation"], [aria-hidden="true"]').forEach(el => el.remove());
-
-    const containers = [
-      ...doc.querySelectorAll('article, [itemprop="articleBody"], .article__body, .article-body, .content-article, .c-article-body, .RichText, main')
-    ];
-
-    let bestParagraphs = [];
-    for (const container of containers) {
-      const ps = [...container.querySelectorAll('p, h2, h3')]
-        .map(p => (p.textContent || '').replace(/\s+/g, ' ').trim())
-        .filter(t => t.length >= 45 && !/cookies?|abonnez-vous|newsletter|publicité|accepter tout/i.test(t));
-      if (ps.length > bestParagraphs.length) {
-        bestParagraphs = ps;
-      }
-    }
-
-    if (bestParagraphs.length < 2) {
-      bestParagraphs = [...doc.querySelectorAll('p')]
-        .map(p => (p.textContent || '').replace(/\s+/g, ' ').trim())
-        .filter(t => t.length >= 55 && !/cookies?|abonnez-vous|newsletter|publicité|mentions légales/i.test(t))
-        .slice(0, 18);
-    }
-
-    // Extraire aussi og:image si l'article n'avait pas d'image
-    let ogImg = '';
-    const ogEl = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
-    if (ogEl) {
-      ogImg = normalizeImageUrl(ogEl.getAttribute('content') || '', '');
-    }
-
-    const joined = bestParagraphs.join('\n\n').trim();
-    return {
-      text: joined.length > (fallbackText || '').length ? joined : '',
-      image: ogImg
-    };
-  } catch {
-    return { text: '', image: '' };
-  }
-}
-
-async function fetchFullArticleContent(article) {
-  if (!article || !article.url || !/^https?:\/\//i.test(article.url)) return null;
-  try {
-    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(article.url);
-    const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(12000) });
-    if (!res.ok) return null;
-    const rawHtml = await res.text();
-    if (!rawHtml || rawHtml.length < 200) return null;
-    return extractReadableTextFromHtml(rawHtml, article.content);
-  } catch {
-    return null;
-  }
-}
-
-function getFiltered() {
-  const q = $('search').value.trim().toLocaleLowerCase('fr');
-  const enabled = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
-  return state.articles
-    .filter(a => enabled.has(a.sourceId))
-    .filter(a => state.category === 'Toutes' || a.category === state.category)
-    .filter(a => state.view !== 'saved' || state.saved.includes(a.id))
-    .filter(a => state.view !== 'unread' || !state.read.includes(a.id))
-    .filter(a => !q || (a.title + ' ' + a.excerpt + ' ' + a.sourceName + ' ' + a.category).toLocaleLowerCase('fr').includes(q))
-    .sort((a, b) => $('sort').value === 'old'
-      ? new Date(a.published) - new Date(b.published)
-      : new Date(b.published) - new Date(a.published));
-}
-
-function applyAppearancePrefs() {
-  document.body.classList.toggle('dark', state.dark);
-  document.body.classList.toggle('compact', !!state.prefs.compact);
-  document.documentElement.style.setProperty('--font-scale', state.prefs.fontSize || '1');
-  $('theme').textContent = state.dark ? '☀' : '☾';
-}
-
-function renderThumb(a) {
-  const mode = state.prefs.thumbMode || 'side';
-  if (mode === 'none') return '';
-  const initials = esc(initialsOf(a.sourceName));
-  const imgSrc = a.image || a.fetchedImage || '';
-  if (imgSrc) {
-    if (state.prefs.showPlaceholder) {
-      return `<img class="thumb" src="${esc(imgSrc)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;thumb empty&quot; aria-hidden=&quot;true&quot;>${initials}</div>'">`;
-    }
-    return `<img class="thumb" src="${esc(imgSrc)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.story')?.classList.add('no-thumb');this.remove()">`;
-  }
-  if (state.prefs.showPlaceholder) {
-    return `<div class="thumb empty" aria-hidden="true">${initials}</div>`;
-  }
-  return '';
-}
-
-function render() {
-  applyAppearancePrefs();
-
-  const activeCategories = ['Toutes', ...new Set(state.sources.map(s => s.category))];
-  if (!activeCategories.includes(state.category)) state.category = 'Toutes';
-
-  $('chips').innerHTML = activeCategories
-    .map(c => `<button class="chip ${c === state.category ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`)
-    .join('');
-  $('chips').querySelectorAll('[data-cat]').forEach(b => {
-    b.onclick = () => {
-      state.category = b.dataset.cat;
-      persist();
-      render();
-    };
-  });
-
-  document.querySelectorAll('.bnav[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
-
-  const enabledSet = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
-  const visiblePool = state.articles.filter(a => enabledSet.has(a.sourceId));
-  const unreadCount = visiblePool.filter(a => !state.read.includes(a.id)).length;
-
-  $('countAll').textContent = visiblePool.length;
-  $('countAll').hidden = !visiblePool.length;
-  $('countUnread').textContent = unreadCount;
-  $('countUnread').hidden = !unreadCount;
-  $('countSaved').textContent = state.saved.length;
-  $('countSaved').hidden = !state.saved.length;
-
-  const titles = {
-    all: ['Votre fil d’actualité', 'L’essentiel de vos sources, du plus récent au plus ancien.'],
-    unread: ['À découvrir', 'Les articles que vous n’avez pas encore ouverts.'],
-    saved: ['À lire plus tard', 'Votre sélection personnelle, enregistrée sur ce téléphone.']
-  };
-  $('pageTitle').textContent = titles[state.view][0];
-  $('pageSub').textContent = titles[state.view][1];
-
-  const items = getFiltered();
-  $('status').innerHTML = syncing
-    ? 'Récupération des flux en cours…'
-    : `<strong>${items.length}</strong> article${items.length === 1 ? '' : 's'} · ${state.sources.filter(s => s.enabled).length}/${state.sources.length} sources`;
-
-  const thumbMode = state.prefs.thumbMode || 'side';
-
-  $('feed').innerHTML = items.length
-    ? items.map(a => {
-        const read = state.read.includes(a.id);
-        const saved = state.saved.includes(a.id);
-        const hasThumbSlot = thumbMode !== 'none' && (Boolean(a.image || a.fetchedImage) || state.prefs.showPlaceholder);
-        const cardClasses = [
-          'story',
-          read ? 'read' : '',
-          !hasThumbSlot ? 'no-thumb' : '',
-          hasThumbSlot && thumbMode === 'large' ? 'large-thumb' : ''
-        ].filter(Boolean).join(' ');
-
-        return `<article class="${cardClasses}">
-          <div class="story-main">
-            <div class="storymeta">
-              <span class="source">${esc(a.sourceName)}</span>
-              <span class="cat-pill">${esc(a.category)}</span>
-              <span class="dot"></span>
-              <span class="date">${esc(dateLabel(a.published))}</span>
-            </div>
-            <h3><button data-open="${esc(a.id)}">${read ? '' : '<span style="color:var(--accent)">● </span>'}${esc(a.title)}</button></h3>
-            <p class="excerpt">${esc(a.excerpt)}</p>
-            <div class="storyfoot">
-              <button class="open" data-open="${esc(a.id)}">Lire ↗</button>
-              <button data-read="${esc(a.id)}">${read ? 'Non lu' : 'Marquer lu'}</button>
-              <button class="${saved ? 'saved' : ''}" data-save="${esc(a.id)}">${saved ? '▣ Enregistré' : '＋ Plus tard'}</button>
-            </div>
-          </div>
-          ${renderThumb(a)}
-        </article>`;
-      }).join('')
-    : `<div class="empty">
-        <h3>${syncing ? 'Les articles arrivent…' : 'Aucun article à afficher'}</h3>
-        <p>${syncing ? 'Chargement des flux RSS en cours.' : 'Changez de rubrique, vérifiez vos sources ou actualisez vos flux.'}</p>
-        ${syncing ? '' : '<button class="btn primary" id="emptyRefresh">Actualiser les flux</button>'}
-      </div>`;
-
-  $('feed').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openReader(b.dataset.open));
-  $('feed').querySelectorAll('[data-read]').forEach(b => b.onclick = () => {
-    const id = b.dataset.read;
-    state.read = state.read.includes(id) ? state.read.filter(x => x !== id) : [...state.read, id];
-    persist();
-    render();
-  });
-  $('feed').querySelectorAll('[data-save]').forEach(b => b.onclick = () => toggleSave(b.dataset.save));
-  if ($('emptyRefresh')) $('emptyRefresh').onclick = sync;
-}
-
-function toggleSave(id) {
-  state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id];
-  persist();
-  render();
-  if (currentReaderArticleId === id) {
-    $('readerSaveBtn').textContent = state.saved.includes(id) ? '▣ Enregistré' : '＋ Enregistrer';
-  }
-  toast(state.saved.includes(id) ? 'Ajouté à votre sélection' : 'Retiré de votre sélection');
-}
-
-async function openReader(id) {
-  const a = state.articles.find(x => x.id === id);
-  if (!a) return;
-  currentReaderArticleId = id;
-  state.read = [...new Set([...state.read, id])];
-  persist();
-  $('readerSource').textContent = a.sourceName;
-  $('readerCategory').textContent = a.category;
-  $('readerDate').textContent = dateLabel(a.published);
-  $('readerTitle').textContent = a.title;
-  $('readerBody').textContent = a.fullContent || a.content || a.excerpt;
-  $('external').href = a.url || '#';
-  $('readerSaveBtn').textContent = state.saved.includes(id) ? '▣ Enregistré' : '＋ Enregistrer';
-
-  const activeImg = a.image || a.fetchedImage || '';
-  if (activeImg && state.prefs.thumbMode !== 'none') {
-    $('readerImage').src = activeImg;
-    $('readerImage').hidden = false;
-    $('readerImage').onerror = () => { $('readerImage').hidden = true; };
-  } else {
-    $('readerImage').hidden = true;
-    $('readerImage').removeAttribute('src');
-  }
-  $('reader').classList.add('open');
-  $('reader').scrollTop = 0;
-  render();
-
-  if (!a.fullContent && !a._fullAttempted) {
-    a._fullAttempted = true;
-    const prevText = $('readerBody').textContent;
-    $('readerBody').textContent = prevText + '\n\n⏳ Chargement du texte complet de l’article…';
-    const extracted = await fetchFullArticleContent(a);
-    if (currentReaderArticleId !== id) return;
-    if (extracted && extracted.text) {
-      a.fullContent = extracted.text;
-      $('readerBody').textContent = extracted.text;
-    } else {
-      $('readerBody').textContent = prevText;
-    }
-    if (!a.image && extracted && extracted.image && state.prefs.thumbMode !== 'none') {
-      a.fetchedImage = extracted.image;
-      $('readerImage').src = extracted.image;
-      $('readerImage').hidden = false;
-      $('readerImage').onerror = () => { $('readerImage').hidden = true; };
-    }
-    persist();
-  }
-}
-
-async function sync() {
-  if (syncing) return;
-  const sources = state.sources.filter(s => s.enabled);
-  if (!sources.length) {
-    toast('Activez au moins une source');
-    return;
-  }
-  syncing = true;
-  render();
-  let ok = 0;
-  const all = [];
-  const results = await Promise.allSettled(sources.map(fetchSource));
-  results.forEach(r => {
-    if (r.status === 'fulfilled' && r.value.length) {
-      all.push(...r.value);
-      ok++;
-    }
-  });
-  syncing = false;
-  if (all.length) {
-    const ids = new Set();
-    state.articles = all.filter(a => {
-      if (ids.has(a.id)) return false;
-      ids.add(a.id);
-      return true;
-    });
-    persist();
-    render();
-    toast(`${state.articles.length} articles · ${ok}/${sources.length} sources`);
-  } else {
-    render();
-    toast('Flux indisponibles. Vérifiez votre réseau.');
-  }
-}
-
-function openSources() {
-  editingSourceId = null;
-  renderSources();
-  $('sources').classList.add('open');
-}
-
-function openSettings() {
-  $('setThumbMode').value = state.prefs.thumbMode || 'side';
-  $('setPlaceholder').checked = state.prefs.showPlaceholder !== false;
-  $('setCompact').checked = !!state.prefs.compact;
-  $('setFontSize').value = state.prefs.fontSize || '1';
-  $('setDark').checked = !!state.dark;
-  $('setPerSource').value = String(state.prefs.perSource || 12);
-  $('setAutoSync').checked = state.prefs.autoSync !== false;
-  $('settings').classList.add('open');
-}
-
-function renderCategoryOptions(selected) {
-  const allCats = [...new Set([...CATEGORIES, ...state.sources.map(s => s.category)])];
-  return allCats.map(c => `<option value="${esc(c)}" ${c === selected ? 'selected' : ''}>${esc(c)}</option>`).join('');
-}
-
-function renderSources() {
-  const editingSrc = editingSourceId ? state.sources.find(s => s.id === editingSourceId) : null;
-
-  const editFormHtml = editingSrc ? `
-    <form class="edit-box" id="editSourceForm">
-      <h3>Modifier : ${esc(editingSrc.name)}</h3>
-      <div class="formrow"><label for="editName">Nom du média</label><input id="editName" required value="${esc(editingSrc.name)}"></div>
-      <div class="formrow"><label for="editUrl">Adresse du flux RSS</label><input id="editUrl" type="url" required value="${esc(editingSrc.url)}"></div>
-      <div class="formrow"><label for="editCat">Rubrique</label><select id="editCat">${renderCategoryOptions(editingSrc.category)}</select></div>
-      <div class="formrow"><label for="editNote">Note</label><input id="editNote" value="${esc(editingSrc.note || '')}" placeholder="Description ou type de flux"></div>
-      <div class="rowbuttons">
-        <button class="btn primary sm" type="submit">Enregistrer</button>
-        <button class="btn sm" type="button" id="cancelEdit">Annuler</button>
-      </div>
-    </form>
-  ` : '';
-
-  const toolbarHtml = `
-    <div class="source-toolbar">
-      <span style="font-size:.8rem;color:var(--muted)"><strong>${state.sources.filter(s => s.enabled).length}</strong> / ${state.sources.length} actives</span>
-      <div class="mini-actions">
-        <button class="btn sm" type="button" id="enableAllSources">Tout activer</button>
-        <button class="btn sm" type="button" id="disableAllSources">Tout couper</button>
-        <button class="btn sm danger" type="button" id="resetDefaultSources">Réinitialiser</button>
-      </div>
-    </div>
-  `;
-
-  const rowsHtml = state.sources.map(s => `
-    <div class="source-row">
-      <div class="source-info">
-        <strong>
-          <span>${esc(s.name)}</span>
-          <span class="cat-pill">${esc(s.category)}</span>
-        </strong>
-        <small>${esc(s.url)}</small>
-        ${s.note ? `<span class="source-note">${esc(s.note)}</span>` : ''}
-      </div>
-      <div class="source-controls">
-        <button class="mini-btn" type="button" data-edit-source="${esc(s.id)}">Éditer</button>
-        <button class="mini-btn del" type="button" data-del-source="${esc(s.id)}" aria-label="Supprimer ${esc(s.name)}">✕</button>
-        <input type="checkbox" data-source="${esc(s.id)}" ${s.enabled ? 'checked' : ''} aria-label="Activer ${esc(s.name)}">
-      </div>
-    </div>
-  `).join('');
-
-  $('listPane').innerHTML = toolbarHtml + editFormHtml + (rowsHtml || '<p style="color:var(--muted)">Aucune source configurée.</p>');
-
-  $('enableAllSources').onclick = () => {
-    state.sources.forEach(s => { s.enabled = true; });
-    persist();
-    renderSources();
-    render();
-  };
-
-  $('disableAllSources').onclick = () => {
-    state.sources.forEach(s => { s.enabled = false; });
-    persist();
-    renderSources();
-    render();
-  };
-
-  $('resetDefaultSources').onclick = () => {
-    editingSourceId = null;
-    state.sources = cloneDefaults();
-    persist();
-    renderSources();
-    render();
-    sync();
-    toast('Sources par défaut restaurées');
-  };
-
-  if ($('cancelEdit')) {
-    $('cancelEdit').onclick = () => {
-      editingSourceId = null;
-      renderSources();
-    };
-  }
-
-  if ($('editSourceForm')) {
-    $('editSourceForm').onsubmit = e => {
-      e.preventDefault();
-      const target = state.sources.find(s => s.id === editingSourceId);
-      if (!target) return;
-      const newName = $('editName').value.trim();
-      const newUrl = $('editUrl').value.trim();
-      const newCat = $('editCat').value;
-      const newNote = $('editNote').value.trim();
-      if (!newName || !newUrl) return;
-      if (state.sources.some(s => s.id !== target.id && s.url === newUrl)) {
-        toast('Cette adresse RSS existe déjà');
-        return;
-      }
-      target.name = newName;
-      target.url = newUrl;
-      target.category = newCat;
-      target.note = newNote;
-      state.articles.forEach(a => {
-        if (a.sourceId === target.id) {
-          a.sourceName = newName;
-          a.category = newCat;
-        }
-      });
-      editingSourceId = null;
-      persist();
-      renderSources();
-      render();
-      sync();
-      toast('Source mise à jour');
-    };
-  }
-
-  $('listPane').querySelectorAll('[data-source]').forEach(c => {
-    c.onchange = () => {
-      const s = state.sources.find(x => x.id === c.dataset.source);
-      if (s) s.enabled = c.checked;
-      persist();
-      renderSources();
-      render();
-    };
-  });
-
-  $('listPane').querySelectorAll('[data-edit-source]').forEach(btn => {
-    btn.onclick = () => {
-      editingSourceId = btn.dataset.editSource;
-      renderSources();
-    };
-  });
-
-  $('listPane').querySelectorAll('[data-del-source]').forEach(btn => {
-    btn.onclick = () => {
-      const id = btn.dataset.delSource;
-      const target = state.sources.find(x => x.id === id);
-      if (!target) return;
-      state.sources = state.sources.filter(x => x.id !== id);
-      state.articles = state.articles.filter(a => a.sourceId !== id);
-      if (editingSourceId === id) editingSourceId = null;
-      persist();
-      renderSources();
-      render();
-      toast(`Source « ${target.name} » supprimée`);
-    };
-  });
-}
-
-function tab(which) {
-  $('tabList').classList.toggle('active', which === 'list');
-  $('tabAdd').classList.toggle('active', which === 'add');
-  $('tabInfo').classList.toggle('active', which === 'info');
-  $('listPane').hidden = which !== 'list';
-  $('addPane').hidden = which !== 'add';
-  $('infoPane').hidden = which !== 'info';
-}
-
-document.querySelectorAll('.bnav[data-view]').forEach(b => {
-  b.onclick = () => {
-    state.view = b.dataset.view;
-    persist();
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-});
-
-$('search').oninput = render;
-$('sort').onchange = render;
-$('refresh').onclick = sync;
-$('theme').onclick = () => {
-  state.dark = !state.dark;
-  persist();
-  render();
-};
-
-$('manageBottom').onclick = openSources;
-$('closeSources').onclick = () => $('sources').classList.remove('open');
-$('sources').onclick = e => {
-  if (e.target === $('sources')) $('sources').classList.remove('open');
-};
-
-$('openSettingsBtn').onclick = openSettings;
-$('closeSettings').onclick = () => $('settings').classList.remove('open');
-$('settings').onclick = e => {
-  if (e.target === $('settings')) $('settings').classList.remove('open');
-};
-
-$('setThumbMode').onchange = e => { state.prefs.thumbMode = e.target.value; persist(); render(); };
-$('setPlaceholder').onchange = e => { state.prefs.showPlaceholder = e.target.checked; persist(); render(); };
-$('setCompact').onchange = e => { state.prefs.compact = e.target.checked; persist(); render(); };
-$('setFontSize').onchange = e => { state.prefs.fontSize = e.target.value; persist(); render(); };
-$('setDark').onchange = e => { state.dark = e.target.checked; persist(); render(); };
-$('setPerSource').onchange = e => { state.prefs.perSource = Number(e.target.value); persist(); sync(); };
-$('setAutoSync').onchange = e => { state.prefs.autoSync = e.target.checked; persist(); };
-$('clearReadBtn').onclick = () => {
-  state.read = [];
-  persist();
-  render();
-  toast('Historique de lecture réinitialisé');
-};
-
-$('tabList').onclick = () => tab('list');
-$('tabAdd').onclick = () => tab('add');
-$('tabInfo').onclick = () => tab('info');
-$('back').onclick = () => {
-  $('reader').classList.remove('open');
-  currentReaderArticleId = null;
-};
-$('readerSaveBtn').onclick = () => {
-  if (currentReaderArticleId) toggleSave(currentReaderArticleId);
-};
-
-$('markAll').onclick = () => {
-  const ids = getFiltered().map(a => a.id);
-  state.read = [...new Set([...state.read, ...ids])];
-  persist();
-  render();
-  toast('Articles affichés marqués lus');
-};
-
-$('addForm').onsubmit = e => {
-  e.preventDefault();
-  const name = $('sourceName').value.trim();
-  const url = $('sourceUrl').value.trim();
-  const category = $('sourceCat').value;
-  const note = $('sourceNote').value.trim();
-  if (!name || !url) return;
-  if (state.sources.some(s => s.url === url)) {
-    toast('Cette source existe déjà');
-    return;
-  }
-  state.sources.unshift({
-    id: 'custom-' + Date.now(),
-    name,
-    url,
-    category,
-    enabled: true,
-    note
-  });
-  persist();
-  e.target.reset();
-  renderSources();
-  tab('list');
-  render();
-  sync();
-  toast('Source ajoutée');
-};
-
-$('export').onclick = () => {
-  const outlines = state.sources
-    .map(s => `<outline text="${esc(s.name)}" title="${esc(s.name)}" type="rss" xmlUrl="${esc(s.url)}" category="${esc(s.category)}" />`)
-    .join('\n');
-  $('opml').value = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0"><head><title>Le Fil</title></head><body>\n${outlines}\n</body></opml>`;
-  toast('OPML prêt à copier');
-};
-
-$('import').onclick = () => {
-  const doc = new DOMParser().parseFromString($('opml').value, 'application/xml');
-  if (doc.querySelector('parsererror')) {
-    toast('OPML invalide');
-    return;
-  }
-  let n = 0;
-  doc.querySelectorAll('outline[xmlUrl]').forEach((el, i) => {
-    const url = (el.getAttribute('xmlUrl') || '').trim();
-    if (url && !state.sources.some(s => s.url === url)) {
-      state.sources.push({
-        id: 'opml-' + Date.now() + '-' + i,
-        name: el.getAttribute('title') || el.getAttribute('text') || 'Source RSS',
-        url,
-        category: el.getAttribute('category') || 'Actualités France',
-        enabled: true,
-        note: 'Importé via OPML'
-      });
-      n++;
-    }
-  });
-  persist();
-  renderSources();
-  render();
-  toast(n ? `${n} source(s) importée(s)` : 'Aucune nouvelle source');
-  if (n) sync();
-};
-
-render();
-if (state.prefs.autoSync !== false || !state.articles.length) {
-  sync();
-}
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .then(() => {
-        console.debug('[Le Fil] Service Worker enregistré');
-      })
-      .catch(err => {
-        console.debug('[Le Fil] Enregistrement SW ignoré/échoué :', err);
-      });
-  });
-}
-})();
-</script>
 </body>
 </html>
