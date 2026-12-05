@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Le Fil — votre veille mobile</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f6f8;--panel:#ffffff;--panel2:#edf1f4;--ink:#17212b;--muted:#64748b;--line:#e2e8f0;
+  --accent:#087f75;--accent2:#dff4ef;--hot:#ef8354;--danger:#c83e3e;--shadow:0 8px 24px #0f172a0d;
+  --font-scale:1;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+body.dark{
+  color-scheme:dark;
+  --bg:#0d1420;--panel:#151e2b;--panel2:#202b39;--ink:#edf4f7;--muted:#9aa9b8;--line:#293646;
+  --accent:#5bd2bd;--accent2:#173b39;--hot:#ffab83;--danger:#f27878;--shadow:0 10px 28px #0004;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink)}
+body{font:calc(15px * var(--font-scale))/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .2s;padding-bottom:calc(74px + var(--safe-bottom))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+
+/* En-tête mobile-first */
+.masthead{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding-top:var(--safe-top)}
+.head-inner{max-width:860px;margin:auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;letter-spacing:-1.5px;font-size:.95rem}
+.logo h1{font-size:1.05rem;margin:0;letter-spacing:-.04em;line-height:1.1}
+.logo small{display:block;color:var(--muted);font-size:.7rem}
+.search{flex:1;position:relative;min-width:0}
+.search input{width:100%;height:40px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 12px 8px 34px;font-size:.92rem}
+.search:before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);font-size:1.25rem;color:var(--muted);pointer-events:none}
+.head-actions{display:flex;gap:6px;flex-shrink:0}
+.iconbtn,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 13px;font-weight:650;min-height:40px}
+.iconbtn{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:1.08rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.btn.sm{padding:6px 10px;font-size:.78rem;border-radius:9px;min-height:34px}
+
+/* Conteneur principal centré format mobile / tablette */
+.shell{max-width:860px;margin:auto;padding:14px 14px 24px}
+.mainhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.mainhead h2{margin:0;font-size:1.35rem;letter-spacing:-.04em;line-height:1.15}
+.mainhead p{margin:4px 0 0;color:var(--muted);font-size:.82rem}
+.tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tools select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:7px 10px;min-height:38px;font-size:.84rem}
+
+/* Rubriques défilables au doigt */
+.chips-bar{position:sticky;top:calc(60px + var(--safe-top));z-index:19;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);margin:0 -14px 12px;padding:8px 14px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:.81rem;font-weight:700;flex-shrink:0;min-height:36px}
+.chip.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+.status{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:.76rem;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}
+.status strong{color:var(--ink)}
+
+/* Cartes d'articles & vignettes */
+.feed{display:grid;gap:12px}
+.story{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;transition:opacity .2s,border-color .2s}
+.story.no-thumb{grid-template-columns:minmax(0,1fr)}
+.story.large-thumb{grid-template-columns:minmax(0,1fr);gap:10px}
+.story.large-thumb .thumb{width:100%;height:175px;order:-1;border-radius:12px}
+.story.read{opacity:.64}
+.story:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.story-main{min-width:0}
+.storymeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.source{font-size:.69rem;text-transform:uppercase;letter-spacing:.06em;font-weight:850;color:var(--accent)}
+.cat-pill{font-size:.66rem;padding:2px 7px;border-radius:999px;background:var(--panel2);color:var(--muted);font-weight:700}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--muted)}
+.date{font-size:.71rem;color:var(--muted)}
+.story h3{margin:0 0 6px;font-size:1rem;line-height:1.34;letter-spacing:-.015em;overflow-wrap:anywhere}
+.story h3 button{border:0;background:none;color:inherit;padding:0;text-align:left;font:inherit;width:100%}
+.story h3 button:hover{color:var(--accent)}
+.excerpt{margin:0;color:var(--muted);font-size:.84rem;line-height:1.48;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.compact .excerpt{display:none}
+body.compact .story{padding:11px 13px}
+.thumb{width:92px;height:92px;border-radius:12px;background:var(--panel2);object-fit:cover;align-self:start;display:block}
+.thumb.empty{display:grid;place-items:center;color:var(--muted);font-size:1.35rem;font-weight:800;letter-spacing:-.04em;background:linear-gradient(135deg,var(--panel2),color-mix(in srgb,var(--accent2) 55%,var(--panel2)))}
+.storyfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.76rem;color:var(--muted)}
+.storyfoot button{border:0;background:none;color:var(--muted);padding:4px 0;font-weight:700;min-height:30px}
+.storyfoot button:hover,.storyfoot button.saved{color:var(--hot)}
+.storyfoot .open{color:var(--accent)}
+
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:32px 18px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--ink);margin:0 0 6px}
+.footer{color:var(--muted);font-size:.74rem;text-align:center;padding:24px 0 8px}
+
+/* Barre de navigation inférieure fixe pour usage à une main sur mobile */
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--panel) 95%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bnav{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.7rem;font-weight:750;position:relative;min-height:48px}
+.bnav .ico{font-size:1.12rem;line-height:1}
+.bnav.active{background:var(--accent2);color:var(--accent)}
+.bnav .badge{position:absolute;top:4px;right:18%;background:var(--accent);color:#fff;font-size:.63rem;font-weight:800;padding:1px 5px;border-radius:999px;line-height:1.2}
+
+/* Tiroirs (Sources & Réglages) */
+.overlay{position:fixed;inset:0;background:#07101dcc;z-index:35;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.drawer{background:var(--panel);color:var(--ink);width:min(760px,100%);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + var(--safe-bottom));border:1px solid var(--line)}
+.drawerhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.drawer h2{margin:0;font-size:1.22rem}
+.drawer p{color:var(--muted);font-size:.84rem;margin:5px 0 14px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;color:var(--muted);padding:10px 9px;font-weight:800;border-bottom:2px solid transparent;white-space:nowrap;font-size:.84rem}
+.tab.active{color:var(--accent);border-color:var(--accent)}
+
+.source-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.source-toolbar .mini-actions{display:flex;gap:6px;flex-wrap:wrap}
+.source-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.source-info{min-width:0;flex:1}
+.source-row strong{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.88rem}
+.source-row small{display:block;color:var(--muted);font-size:.71rem;overflow-wrap:anywhere;margin-top:2px}
+.source-note{display:block;color:var(--muted);font-size:.7rem;font-style:italic;margin-top:2px}
+.source-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.source-row input[type="checkbox"],.setting-row input[type="checkbox"]{accent-color:var(--accent);width:20px;height:20px;cursor:pointer}
+.mini-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;font-size:.74rem;font-weight:700;min-height:34px}
+.mini-btn.del{color:var(--danger)}
+.edit-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.edit-box h3{margin:0 0 8px;font-size:.94rem}
+.doc-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:.82rem;line-height:1.58}
+.doc-box h3{margin:0 0 8px;font-size:.95rem}
+.doc-box ul{margin:6px 0 12px;padding-left:18px}
+.doc-box li{margin-bottom:5px}
+
+/* Panneau Réglages */
+.setting-group{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.setting-group h3{margin:0 0 8px;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.setting-row:last-child{border-bottom:0;padding-bottom:2px}
+.setting-row label{font-weight:700;font-size:.88rem;display:block}
+.setting-row small{display:block;color:var(--muted);font-size:.75rem;margin-top:1px}
+.setting-row select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:38px;font-size:.84rem}
+
+.formrow{margin:11px 0}
+.formrow label{display:block;font-size:.78rem;font-weight:800;margin-bottom:5px}
+.formrow input,.formrow select,.formrow textarea{width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;font-size:.92rem}
+.rowbuttons{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Lecteur d'article plein écran mobile */
+.reader{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:45;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(32px + var(--safe-bottom))}
+.reader.open{display:block}
+.readerbar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:calc(10px + var(--safe-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.readerarticle{max-width:720px;margin:20px auto;padding:0 16px 40px}
+.readerarticle h2{font-size:clamp(1.38rem,5vw,2.1rem);line-height:1.18;letter-spacing:-.04em;margin:8px 0 14px}
+.readerarticle .hero{width:100%;max-height:320px;object-fit:cover;border-radius:14px;margin-bottom:16px}
+.readerarticle .body{white-space:pre-line;line-height:1.75;font-size:1.02rem}
+
+.toast{position:fixed;bottom:calc(82px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:999px;z-index:60;font-size:.8rem;font-weight:750;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+@media(min-width:861px){
+  body{padding-bottom:36px}
+  .bottombar{max-width:520px;left:50%;transform:translateX(-50%);bottom:14px;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .toast{bottom:86px}
+}
+@media(max-width:420px){
+  .logo small{display:none}
+  .head-inner{padding:9px 11px;gap:8px}
+  .shell{padding:12px 11px 20px}
+  .story{padding:12px;grid-template-columns:minmax(0,1fr) 80px;gap:10px}
+  .thumb{width:80px;height:80px}
+  .mainhead h2{font-size:1.22rem}
+  .chips-bar{margin:0 -11px 10px;padding:7px 11px}
+}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="head-inner">
+  <div class="logo"><div class="logo-mark">LF.</div><div><h1>Le Fil</h1><small>Veille mobile</small></div></div>
+  <label class="search"><input id="search" type="search" placeholder="Rechercher…" aria-label="Rechercher"></label>
+  <div class="head-actions">
+    <button class="iconbtn" id="openSettingsBtn" title="Réglages" aria-label="Réglages">⚙</button>
+    <button class="iconbtn" id="theme" title="Changer de thème" aria-label="Changer de thème">☾</button>
+  </div>
+</div></header>
+
+<div class="shell">
+  <main>
+    <div class="mainhead">
+      <div><h2 id="pageTitle">Votre fil d'actualité</h2><p id="pageSub">L'essentiel de vos sources, du plus récent au plus ancien.</p></div>
+      <div class="tools">
+        <select id="sort" aria-label="Ordre de tri"><option value="new">Récents</option><option value="old">Anciens</option></select>
+        <button class="btn" id="refresh" aria-label="Actualiser les flux">↻</button>
+      </div>
+    </div>
+    <div class="chips-bar" id="chipsBar"><div class="chips" id="chips"></div></div>
+    <div class="status"><span id="status">Prêt à charger les flux</span><button class="btn sm" id="markAll">Tout marquer lu</button></div>
+    <section class="feed" id="feed" aria-live="polite"></section>
+    <div class="footer">Le Fil · veille personnelle sans algorithme.</div>
+  </main>
+</div>
+
+<!-- Barre inférieure mobile -->
+<nav class="bottombar" aria-label="Navigation principale">
+  <button class="bnav active" data-view="all"><span class="ico">◉</span><span>Tout le fil</span><span class="badge" id="countAll" hidden></span></button>
+  <button class="bnav" data-view="unread"><span class="ico">●</span><span>À découvrir</span><span class="badge" id="countUnread" hidden></span></button>
+  <button class="bnav" data-view="saved"><span class="ico">▣</span><span>Enregistrés</span><span class="badge" id="countSaved" hidden></span></button>
+  <button class="bnav" id="manageBottom"><span class="ico">＋</span><span>Sources</span></button>
+</nav>
+
+<!-- Tiroir Gestion des sources -->
+<div class="overlay" id="sources"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+  <div class="drawerhead"><h2 id="sourcesTitle">Mes sources RSS</h2><button class="iconbtn" id="closeSources" aria-label="Fermer">×</button></div>
+  <p>Activez, modifiez, supprimez ou ajoutez les médias qui composent votre fil.</p>
+  <div class="tabs">
+    <button class="tab active" id="tabList">Sources suivies</button>
+    <button class="tab" id="tabAdd">＋ Ajouter un flux</button>
+    <button class="tab" id="tabInfo">Infos flux</button>
+  </div>
+  <div id="listPane"></div>
+  <div id="addPane" hidden>
+    <form id="addForm">
+      <div class="formrow"><label for="sourceName">Nom du média</label><input id="sourceName" required placeholder="Ex. Les Échos — Tech"></div>
+      <div class="formrow"><label for="sourceUrl">Adresse du flux RSS</label><input id="sourceUrl" type="url" required placeholder="https://…/rss.xml"></div>
+      <div class="formrow"><label for="sourceCat">Rubrique</label><select id="sourceCat">
+        <option>Actualités France</option>
+        <option>Locale</option>
+        <option>International</option>
+        <option>Médias britanniques</option>
+        <option>Économie</option>
+        <option>Technologie</option>
+      </select></div>
+      <div class="formrow"><label for="sourceNote">Note personnelle (optionnel)</label><input id="sourceNote" placeholder="Ex. Flux officiel ou Google News RSS"></div>
+      <button class="btn primary" type="submit">Ajouter cette source</button>
+    </form>
+    <div class="formrow"><label for="opml">Sauvegarde OPML (export ou import)</label><textarea id="opml" rows="4" placeholder="Le contenu OPML apparaîtra ici…"></textarea></div>
+    <div class="rowbuttons"><button class="btn" id="export">Exporter OPML</button><button class="btn" id="import">Importer OPML</button></div>
+  </div>
+  <div id="infoPane" hidden>
+    <div class="doc-box">
+      <h3>Sources par défaut &amp; récupération des images</h3>
+      <p>Les flux par défaut utilisent les adresses RSS officielles des éditeurs et des flux Google News RSS ciblés (<code>site:...</code>) pour Reuters et Associated Press.</p>
+      <ul>
+        <li><strong>Vignettes &amp; images :</strong> l'application extrait automatiquement les images depuis <code>media:content</code>, <code>media:thumbnail</code>, <code>enclosure</code> et les balises <code>&lt;img&gt;</code> des articles. Lorsqu'un flux (comme Google News RSS) ne fournit pas de photo d'illustration, un visuel propre aux initiales du média s'affiche par défaut (désactivable dans les Réglages).</li>
+        <li><strong>Passerelles CORS :</strong> <em>Le Fil</em> interroge d'abord <code>api.rss2json.com</code> puis bascule automatiquement sur <code>api.allorigins.win</code> en cas d'indisponibilité.</li>
+      </ul>
+    </div>
+  </div>
+</section></div>
+
+<!-- Tiroir Réglages -->
+<div class="overlay" id="settings"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="drawerhead"><h2 id="settingsTitle">Réglages d'affichage</h2><button class="iconbtn" id="closeSettings" aria-label="Fermer">×</button></div>
+  <p>Personnalisez la lecture sur votre téléphone.</p>
+
+  <div class="setting-group">
+    <h3>Apparence &amp; vignettes</h3>
+    <div class="setting-row">
+      <div><label for="setThumbMode">Affichage des vignettes</label><small>Choisissez la taille ou masquez les images</small></div>
+      <select id="setThumbMode">
+        <option value="side">Vignette latérale (recommandé)</option>
+        <option value="large">Grande image en haut</option>
+        <option value="none">Sans images (texte seul)</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><label for="setPlaceholder">Vignette de remplacement</label><small>Afficher un bloc avec initiales si l'article n'a pas de photo</small></div>
+      <input type="checkbox" id="setPlaceholder">
+    </div>
+    <div class="setting-row">
+      <div><label for="setCompact">Mode compact</label><small>Masquer les résumés dans la liste pour voir plus de titres</small></div>
+      <input type="checkbox" id="setCompact">
+    </div>
+    <div class="setting-row">
+      <div><label for="setFontSize">Taille du texte</label><small>Confort de lecture sur écran mobile</small></div>
+      <select id="setFontSize">
+        <option value="0.92">Petite</option>
+        <option value="1">Normale</option>
+        <option value="1.1">Grande</option>
+        <option value="1.2">Très grande</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><label for="setDark">Thème sombre</label><small>Reposant le soir et sur écran OLED</small></div>
+      <input type="checkbox" id="setDark">
+    </div>
+  </div>
+
+  <div class="setting-group">
+    <h3>Flux &amp; données</h3>
+    <div class="setting-row">
+      <div><label for="setPerSource">Articles par source</label><small>Nombre maximum d'articles chargés par média</small></div>
+      <select id="setPerSource">
+        <option value="8">8 articles</option>
+        <option value="12">12 articles</option>
+        <option value="20">20 articles</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><label for="setAutoSync">Actualisation au lancement</label><small>Charger automatiquement les flux à l'ouverture</small></div>
+      <input type="checkbox" id="setAutoSync">
+    </div>
+    <div class="setting-row">
+      <div><label>Nettoyer l'historique de lecture</label><small>Réinitialise uniquement les marqueurs « lu »</small></div>
+      <button class="btn sm" type="button" id="clearReadBtn">Effacer</button>
+    </div>
+  </div>
+</section></div>
+
+<!-- Lecteur d'article -->
+<div class="reader" id="reader">
+  <div class="readerbar">
+    <button class="btn sm" id="back">← Retour</button>
+    <span id="readerSource" style="color:var(--muted);font-size:.8rem;font-weight:700"></span>
+    <button class="btn sm" id="readerSaveBtn">＋ Enregistrer</button>
+  </div>
+  <article class="readerarticle">
+    <div class="storymeta"><span class="source" id="readerCategory"></span><span class="dot"></span><span class="date" id="readerDate"></span></div>
+    <h2 id="readerTitle"></h2>
+    <img class="hero" id="readerImage" hidden alt="" referrerpolicy="no-referrer">
+    <div class="body" id="readerBody"></div>
+    <p style="margin-top:22px"><a class="btn primary" id="external" target="_blank" rel="noopener noreferrer">Lire l'article complet sur le site ↗</a></p>
+  </article>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+const LEGACY_KEYS = ['le_fil_rss_v1', 'le_fil_rss_v2'];
+const STORAGE_KEY = 'le_fil_rss_v3';
+
+const CATEGORIES = [
+  'Actualités France',
+  'Locale',
+  'International',
+  'Médias britanniques',
+  'Économie',
+  'Technologie'
+];
+
+const DEFAULT_SOURCES = [
+  // Actualités France
+  {
+    id: 'franceinfo',
+    name: 'Franceinfo',
+    url: 'https://www.francetvinfo.fr/titres.rss',
+    category: 'Actualités France',
+    enabled: true,
+    note: 'Flux RSS officiel Franceinfo (titres)'
+  },
+  {
+    id: 'lefigaro',
+    name: 'Le Figaro',
+    url: 'https://www.lefigaro.fr/rss/figaro_actualites.xml',
+    category: 'Actualités France',
+    enabled: true,
+    note: 'Flux RSS officiel Le Figaro — Actualités'
+  },
+  {
+    id: 'ouestfrance',
+    name: 'Ouest-France',
+    url: 'https://www.ouest-france.fr/rss/une',
+    category: 'Actualités France',
+    enabled: true,
+    note: 'Flux RSS officiel Ouest-France — À la une'
+  },
+  {
+    id: 'leparisien93',
+    name: 'Le Parisien 93',
+    url: 'https://feeds.leparisien.fr/leparisien/rss/seine-saint-denis-93',
+    category: 'Locale',
+    enabled: true,
+    note: 'Flux RSS officiel Le Parisien — Seine-Saint-Denis (93)'
+  },
+  {
+    id: 'france24-fr',
+    name: 'France 24',
+    url: 'https://www.france24.com/fr/rss',
+    category: 'Actualités France',
+    enabled: true,
+    note: 'Flux RSS officiel France 24 en français'
+  },
+  {
+    id: 'rfi',
+    name: 'RFI',
+    url: 'https://www.rfi.fr/fr/rss',
+    category: 'Actualités France',
+    enabled: true,
+    note: 'Flux RSS officiel Radio France Internationale'
+  },
+
+  // Actualité internationale
+  {
+    id: 'reuters',
+    name: 'Reuters',
+    url: 'https://news.google.com/rss/search?q=site:reuters.com&hl=en-US&gl=US&ceid=US:en',
+    category: 'International',
+    enabled: true,
+    note: 'Flux Google News RSS ciblé (site:reuters.com)'
+  },
+  {
+    id: 'apnews',
+    name: 'Associated Press (AP)',
+    url: 'https://news.google.com/rss/search?q=site:apnews.com&hl=en-US&gl=US&ceid=US:en',
+    category: 'International',
+    enabled: true,
+    note: 'Flux Google News RSS ciblé (site:apnews.com)'
+  },
+
+  // Médias britanniques
+  {
+    id: 'bbc-news',
+    name: 'BBC News',
+    url: 'https://feeds.bbci.co.uk/news/rss.xml',
+    category: 'Médias britanniques',
+    enabled: true,
+    note: 'Flux RSS officiel BBC News — Top Stories'
+  },
+  {
+    id: 'bbc-world',
+    name: 'BBC World',
+    url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+    category: 'Médias britanniques',
+    enabled: true,
+    note: 'Flux RSS officiel BBC News — World'
+  },
+  {
+    id: 'bbc-business',
+    name: 'BBC Business',
+    url: 'https://feeds.bbci.co.uk/news/business/rss.xml',
+    category: 'Médias britanniques',
+    enabled: true,
+    note: 'Flux RSS officiel BBC News — Business'
+  },
+  {
+    id: 'guardian-world',
+    name: 'The Guardian – World',
+    url: 'https://www.theguardian.com/world/rss',
+    category: 'Médias britanniques',
+    enabled: true,
+    note: 'Flux RSS officiel The Guardian — World'
+  },
+  {
+    id: 'guardian-business',
+    name: 'The Guardian – Business',
+    url: 'https://www.theguardian.com/uk/business/rss',
+    category: 'Médias britanniques',
+    enabled: true,
+    note: 'Flux RSS officiel The Guardian — Business'
+  },
+  {
+    id: 'ft',
+    name: 'Financial Times',
+    url: 'https://www.ft.com/rss/home',
+    category: 'Économie',
+    enabled: true,
+    note: 'Flux RSS officiel Financial Times — Home'
+  },
+
+  // Économie
+  {
+    id: 'lesechos',
+    name: 'Les Échos',
+    url: 'https://syndication.lesechos.fr/rss/rss_une.xml',
+    category: 'Économie',
+    enabled: true,
+    note: 'Flux RSS officiel Les Échos — À la une'
+  },
+
+  // Technologie
+  {
+    id: 'numerama',
+    name: 'Numerama',
+    url: 'https://www.numerama.com/feed/',
+    category: 'Technologie',
+    enabled: true,
+    note: 'Flux RSS officiel Numerama'
+  }
+];
+
+const DEFAULT_PREFS = {
+  thumbMode: 'side',       // 'side' | 'large' | 'none'
+  showPlaceholder: true,   // affiche un bloc initiales si pas d'image dans le flux
+  compact: false,          // masque les extraits
+  fontSize: '1',           // facteur d'échelle police
+  perSource: 12,           // nombre d'articles max par flux
+  autoSync: true           // synchronisation automatique au démarrage
+};
+
+function cloneDefaults() {
+  return DEFAULT_SOURCES.map(s => ({ ...s }));
+}
+
+function deduplicateSources(list) {
+  const seenUrls = new Set();
+  const seenIds = new Set();
+  const out = [];
+  for (const item of list) {
+    if (!item || !item.url || !item.name) continue;
+    const normUrl = String(item.url).trim();
+    if (seenUrls.has(normUrl)) continue;
+    seenUrls.add(normUrl);
+    let id = String(item.id || '').trim() || ('src-' + out.length);
+    if (seenIds.has(id)) id = id + '-' + out.length;
+    seenIds.add(id);
+    out.push({
+      id,
+      name: String(item.name).trim(),
+      url: normUrl,
+      category: String(item.category || 'Actualités France').trim(),
+      enabled: item.enabled !== false,
+      note: String(item.note || '').trim()
+    });
+  }
+  return out;
+}
+
+function loadAndMigrateState() {
+  try {
+    const rawV3 = localStorage.getItem(STORAGE_KEY);
+    if (rawV3) {
+      const parsed = JSON.parse(rawV3);
+      const validSources = Array.isArray(parsed?.sources) && parsed.sources.length
+        ? deduplicateSources(parsed.sources)
+        : cloneDefaults();
+      return {
+        sources: validSources,
+        articles: Array.isArray(parsed?.articles) ? parsed.articles : [],
+        read: Array.isArray(parsed?.read) ? parsed.read : [],
+        saved: Array.isArray(parsed?.saved) ? parsed.saved : [],
+        dark: !!parsed?.dark,
+        view: ['all', 'unread', 'saved'].includes(parsed?.view) ? parsed.view : 'all',
+        category: parsed?.category || 'Toutes',
+        prefs: { ...DEFAULT_PREFS, ...(parsed?.prefs || {}) }
+      };
+    }
+
+    for (const oldKey of [...LEGACY_KEYS].reverse()) {
+      const rawOld = localStorage.getItem(oldKey);
+      if (rawOld) {
+        const old = JSON.parse(rawOld);
+        const customOld = Array.isArray(old?.sources)
+          ? old.sources.filter(s => String(s?.id || '').startsWith('custom-') || String(s?.id || '').startsWith('opml-'))
+          : [];
+        const migratedSources = deduplicateSources([...cloneDefaults(), ...customOld]);
+        const freshState = {
+          sources: migratedSources,
+          articles: [],
+          read: Array.isArray(old?.read) ? old.read : [],
+          saved: Array.isArray(old?.saved) ? old.saved : [],
+          dark: !!old?.dark,
+          view: ['all', 'unread', 'saved'].includes(old?.view) ? old.view : 'all',
+          category: 'Toutes',
+          prefs: { ...DEFAULT_PREFS }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState));
+        return freshState;
+      }
+    }
+  } catch {
+    // Repli propre
+  }
+
+  return {
+    sources: cloneDefaults(),
+    articles: [],
+    read: [],
+    saved: [],
+    dark: false,
+    view: 'all',
+    category: 'Toutes',
+    prefs: { ...DEFAULT_PREFS }
+  };
+}
+
+let state = loadAndMigrateState();
+let syncing = false;
+let editingSourceId = null;
+let currentReaderArticleId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[c]));
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    toast('Stockage local saturé');
+  }
+}
+
+function toast(s) {
+  const t = $('toast');
+  t.textContent = s;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+function initialsOf(name) {
+  return String(name || 'LF')
+    .replace(/[–—-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0].toUpperCase())
+    .join('') || 'LF';
+}
+
+function dateLabel(s) {
+  const d = new Date(s);
+  if (!Number.isFinite(d.getTime())) return 'Date inconnue';
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(d);
+}
+
+function strip(s = '') {
+  const d = new DOMParser().parseFromString(String(s), 'text/html');
+  return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeImageUrl(rawUrl, baseUrl) {
+  if (!rawUrl) return '';
+  let u = String(rawUrl).trim().replace(/&amp;/g, '&');
+  if (u.startsWith('//')) u = 'https:' + u;
+  else if (u.startsWith('/') && baseUrl) {
+    try { u = new URL(u, baseUrl).href; } catch { return ''; }
+  }
+  if (!/^https?:\/\//i.test(u)) return '';
+  // Écarter les pixels de suivi 1x1 ou icônes Google News génériques minuscules
+  if (/gstatic\.com\/.*favicon|1x1\.gif|pixel\./i.test(u)) return '';
+  return u;
+}
+
+function imageFrom(item, baseUrl) {
+  const candidates = [
+    item.thumbnail,
+    item.enclosure?.link,
+    item.enclosure?.url,
+    item.image?.url,
+    item.image
+  ];
+  for (const c of candidates) {
+    const clean = normalizeImageUrl(typeof c === 'string' ? c : '', baseUrl);
+    if (clean) return clean;
+  }
+  const html = String(item.content || item.description || item.summary || '');
+  const imgMatches = [...html.matchAll(/<img[^>]+(?:src|data-src)=["']([^"']+)["']/gi)];
+  for (const m of imgMatches) {
+    const clean = normalizeImageUrl(m[1], baseUrl);
+    if (clean) return clean;
+  }
+  return '';
+}
+
+function cleanArticle(src, item, i) {
+  const title = strip(item.title);
+  if (!title) return null;
+  const raw = item.content || item.description || item.summary || '';
+  const content = strip(raw);
+  let url = item.link || src.url;
+  if (typeof url === 'object') url = url.href || url._ || src.url;
+  const dt = new Date(item.pubDate || item.published || item.updated || Date.now());
+  const published = Number.isFinite(dt.getTime()) ? dt.toISOString() : new Date().toISOString();
+  return {
+    id: `${src.id}-${encodeURIComponent(String(url))}-${i}`,
+    sourceId: src.id,
+    sourceName: src.name,
+    category: src.category,
+    title,
+    excerpt: content.slice(0, 220),
+    content: content || title,
+    url: String(url),
+    published,
+    image: imageFrom(item, String(url))
+  };
+}
+
+function extractXmlImage(el, baseUrl) {
+  const mediaTags = ['content', 'thumbnail'];
+  for (const tag of mediaTags) {
+    const nodes = el.getElementsByTagNameNS('*', tag);
+    for (const node of nodes) {
+      const u = normalizeImageUrl(node.getAttribute('url') || node.textContent, baseUrl);
+      if (u) return u;
+    }
+  }
+  for (const enc of el.querySelectorAll('enclosure')) {
+    const type = (enc.getAttribute('type') || '').toLowerCase();
+    const u = normalizeImageUrl(enc.getAttribute('url'), baseUrl);
+    if (u && (!type || type.startsWith('image/'))) return u;
+  }
+  const imageNode = el.querySelector('image url, image');
+  if (imageNode) {
+    const u = normalizeImageUrl(imageNode.textContent, baseUrl);
+    if (u) return u;
+  }
+  return '';
+}
+
+function pickBestXmlImage(el, baseUrl) {
+  const tagNames = ['content', 'thumbnail', 'group'];
+  for (const tag of tagNames) {
+    const nodes = el.getElementsByTagNameNS('*', tag);
+    for (const node of nodes) {
+      const u = normalizeImageUrl(node.getAttribute('url') || node.textContent, baseUrl);
+      if (u) return u;
+    }
+  }
+  for (const enc of el.querySelectorAll('enclosure')) {
+    const type = (enc.getAttribute('type') || '').toLowerCase();
+    const u = normalizeImageUrl(enc.getAttribute('url'), baseUrl);
+    if (u && (!type || type.startsWith('image/'))) return u;
+  }
+  const imageNode = el.querySelector('image url, image');
+  if (imageNode) {
+    const u = normalizeImageUrl(imageNode.textContent, baseUrl);
+    if (u) return u;
+  }
+  return '';
+}
+
+async function fetchSource(src) {
+  const limit = Number(state.prefs.perSource) || 12;
+
+  // 1. Proxy XML direct AllOrigins (préserve media:content, media:thumbnail, content:encoded et enclosure)
+  try {
+    const u = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(src.url);
+    const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
+    if (r.ok) {
+      const xml = await r.text();
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      if (!doc.querySelector('parsererror')) {
+        const items = [...doc.querySelectorAll('item, entry')].slice(0, limit).map((el, i) => {
+          const get = q => el.querySelector(q)?.textContent || '';
+          const link = el.querySelector('link');
+          const href = link?.getAttribute('href') || link?.textContent || src.url;
+          const enc = el.getElementsByTagNameNS('*', 'encoded')[0]?.textContent || get('content') || get('description') || get('summary');
+          const img = pickBestXmlImage(el, href);
+          return cleanArticle(src, {
+            title: get('title'),
+            content: enc,
+            link: href,
+            pubDate: get('pubDate') || get('published') || get('updated') || get('date'),
+            thumbnail: img
+          }, i);
+        }).filter(Boolean);
+        if (items.length) return items;
+      }
+    }
+  } catch {
+    // Bascule sur rss2json
+  }
+
+  // 2. Proxy de secours : rss2json
+  const u = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.url);
+  const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw Error('Flux indisponible');
+  const j = await r.json();
+  if (j.status !== 'ok' || !Array.isArray(j.items)) throw Error('Réponse invalide');
+  return j.items.slice(0, limit).map((x, i) => cleanArticle(src, x, i)).filter(Boolean);
+}
+
+function extractReadableTextFromHtml(htmlText, fallbackText) {
+  try {
+    const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+    doc.querySelectorAll('script, style, nav, header, footer, aside, noscript, iframe, form, button, svg, [role="navigation"], [aria-hidden="true"]').forEach(el => el.remove());
+
+    const containers = [
+      ...doc.querySelectorAll('article, [itemprop="articleBody"], .article__body, .article-body, .content-article, .c-article-body, .RichText, main')
+    ];
+
+    let bestParagraphs = [];
+    for (const container of containers) {
+      const ps = [...container.querySelectorAll('p, h2, h3')]
+        .map(p => (p.textContent || '').replace(/\s+/g, ' ').trim())
+        .filter(t => t.length >= 45 && !/cookies?|abonnez-vous|newsletter|publicité|accepter tout/i.test(t));
+      if (ps.length > bestParagraphs.length) {
+        bestParagraphs = ps;
+      }
+    }
+
+    if (bestParagraphs.length < 2) {
+      bestParagraphs = [...doc.querySelectorAll('p')]
+        .map(p => (p.textContent || '').replace(/\s+/g, ' ').trim())
+        .filter(t => t.length >= 55 && !/cookies?|abonnez-vous|newsletter|publicité|mentions légales/i.test(t))
+        .slice(0, 18);
+    }
+
+    // Extraire aussi og:image si l'article n'avait pas d'image
+    let ogImg = '';
+    const ogEl = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
+    if (ogEl) {
+      ogImg = normalizeImageUrl(ogEl.getAttribute('content') || '', '');
+    }
+
+    const joined = bestParagraphs.join('\n\n').trim();
+    return {
+      text: joined.length > (fallbackText || '').length ? joined : '',
+      image: ogImg
+    };
+  } catch {
+    return { text: '', image: '' };
+  }
+}
+
+async function fetchFullArticleContent(article) {
+  if (!article || !article.url || !/^https?:\/\//i.test(article.url)) return null;
+  try {
+    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(article.url);
+    const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(12000) });
+    if (!res.ok) return null;
+    const rawHtml = await res.text();
+    if (!rawHtml || rawHtml.length < 200) return null;
+    return extractReadableTextFromHtml(rawHtml, article.content);
+  } catch {
+    return null;
+  }
+}
+
+function getFiltered() {
+  const q = $('search').value.trim().toLocaleLowerCase('fr');
+  const enabled = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
+  return state.articles
+    .filter(a => enabled.has(a.sourceId))
+    .filter(a => state.category === 'Toutes' || a.category === state.category)
+    .filter(a => state.view !== 'saved' || state.saved.includes(a.id))
+    .filter(a => state.view !== 'unread' || !state.read.includes(a.id))
+    .filter(a => !q || (a.title + ' ' + a.excerpt + ' ' + a.sourceName + ' ' + a.category).toLocaleLowerCase('fr').includes(q))
+    .sort((a, b) => $('sort').value === 'old'
+      ? new Date(a.published) - new Date(b.published)
+      : new Date(b.published) - new Date(a.published));
+}
+
+function applyAppearancePrefs() {
+  document.body.classList.toggle('dark', state.dark);
+  document.body.classList.toggle('compact', !!state.prefs.compact);
+  document.documentElement.style.setProperty('--font-scale', state.prefs.fontSize || '1');
+  $('theme').textContent = state.dark ? '☀' : '☾';
+}
+
+function renderThumb(a) {
+  const mode = state.prefs.thumbMode || 'side';
+  if (mode === 'none') return '';
+  const initials = esc(initialsOf(a.sourceName));
+  const imgSrc = a.image || a.fetchedImage || '';
+  if (imgSrc) {
+    if (state.prefs.showPlaceholder) {
+      return `<img class="thumb" src="${esc(imgSrc)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;thumb empty&quot; aria-hidden=&quot;true&quot;>${initials}</div>'">`;
+    }
+    return `<img class="thumb" src="${esc(imgSrc)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.story')?.classList.add('no-thumb');this.remove()">`;
+  }
+  if (state.prefs.showPlaceholder) {
+    return `<div class="thumb empty" aria-hidden="true">${initials}</div>`;
+  }
+  return '';
+}
+
+function render() {
+  applyAppearancePrefs();
+
+  const activeCategories = ['Toutes', ...new Set(state.sources.map(s => s.category))];
+  if (!activeCategories.includes(state.category)) state.category = 'Toutes';
+
+  $('chips').innerHTML = activeCategories
+    .map(c => `<button class="chip ${c === state.category ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`)
+    .join('');
+  $('chips').querySelectorAll('[data-cat]').forEach(b => {
+    b.onclick = () => {
+      state.category = b.dataset.cat;
+      persist();
+      render();
+    };
+  });
+
+  document.querySelectorAll('.bnav[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+
+  const enabledSet = new Set(state.sources.filter(s => s.enabled).map(s => s.id));
+  const visiblePool = state.articles.filter(a => enabledSet.has(a.sourceId));
+  const unreadCount = visiblePool.filter(a => !state.read.includes(a.id)).length;
+
+  $('countAll').textContent = visiblePool.length;
+  $('countAll').hidden = !visiblePool.length;
+  $('countUnread').textContent = unreadCount;
+  $('countUnread').hidden = !unreadCount;
+  $('countSaved').textContent = state.saved.length;
+  $('countSaved').hidden = !state.saved.length;
+
+  const titles = {
+    all: ['Votre fil d’actualité', 'L’essentiel de vos sources, du plus récent au plus ancien.'],
+    unread: ['À découvrir', 'Les articles que vous n’avez pas encore ouverts.'],
+    saved: ['À lire plus tard', 'Votre sélection personnelle, enregistrée sur ce téléphone.']
+  };
+  $('pageTitle').textContent = titles[state.view][0];
+  $('pageSub').textContent = titles[state.view][1];
+
+  const items = getFiltered();
+  $('status').innerHTML = syncing
+    ? 'Récupération des flux en cours…'
+    : `<strong>${items.length}</strong> article${items.length === 1 ? '' : 's'} · ${state.sources.filter(s => s.enabled).length}/${state.sources.length} sources`;
+
+  const thumbMode = state.prefs.thumbMode || 'side';
+
+  $('feed').innerHTML = items.length
+    ? items.map(a => {
+        const read = state.read.includes(a.id);
+        const saved = state.saved.includes(a.id);
+        const hasThumbSlot = thumbMode !== 'none' && (Boolean(a.image || a.fetchedImage) || state.prefs.showPlaceholder);
+        const cardClasses = [
+          'story',
+          read ? 'read' : '',
+          !hasThumbSlot ? 'no-thumb' : '',
+          hasThumbSlot && thumbMode === 'large' ? 'large-thumb' : ''
+        ].filter(Boolean).join(' ');
+
+        return `<article class="${cardClasses}">
+          <div class="story-main">
+            <div class="storymeta">
+              <span class="source">${esc(a.sourceName)}</span>
+              <span class="cat-pill">${esc(a.category)}</span>
+              <span class="dot"></span>
+              <span class="date">${esc(dateLabel(a.published))}</span>
+            </div>
+            <h3><button data-open="${esc(a.id)}">${read ? '' : '<span style="color:var(--accent)">● </span>'}${esc(a.title)}</button></h3>
+            <p class="excerpt">${esc(a.excerpt)}</p>
+            <div class="storyfoot">
+              <button class="open" data-open="${esc(a.id)}">Lire ↗</button>
+              <button data-read="${esc(a.id)}">${read ? 'Non lu' : 'Marquer lu'}</button>
+              <button class="${saved ? 'saved' : ''}" data-save="${esc(a.id)}">${saved ? '▣ Enregistré' : '＋ Plus tard'}</button>
+            </div>
+          </div>
+          ${renderThumb(a)}
+        </article>`;
+      }).join('')
+    : `<div class="empty">
+        <h3>${syncing ? 'Les articles arrivent…' : 'Aucun article à afficher'}</h3>
+        <p>${syncing ? 'Chargement des flux RSS en cours.' : 'Changez de rubrique, vérifiez vos sources ou actualisez vos flux.'}</p>
+        ${syncing ? '' : '<button class="btn primary" id="emptyRefresh">Actualiser les flux</button>'}
+      </div>`;
+
+  $('feed').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openReader(b.dataset.open));
+  $('feed').querySelectorAll('[data-read]').forEach(b => b.onclick = () => {
+    const id = b.dataset.read;
+    state.read = state.read.includes(id) ? state.read.filter(x => x !== id) : [...state.read, id];
+    persist();
+    render();
+  });
+  $('feed').querySelectorAll('[data-save]').forEach(b => b.onclick = () => toggleSave(b.dataset.save));
+  if ($('emptyRefresh')) $('emptyRefresh').onclick = sync;
+}
+
+function toggleSave(id) {
+  state.saved = state.saved.includes(id) ? state.saved.filter(x => x !== id) : [...state.saved, id];
+  persist();
+  render();
+  if (currentReaderArticleId === id) {
+    $('readerSaveBtn').textContent = state.saved.includes(id) ? '▣ Enregistré' : '＋ Enregistrer';
+  }
+  toast(state.saved.includes(id) ? 'Ajouté à votre sélection' : 'Retiré de votre sélection');
+}
+
+async function openReader(id) {
+  const a = state.articles.find(x => x.id === id);
+  if (!a) return;
+  currentReaderArticleId = id;
+  state.read = [...new Set([...state.read, id])];
+  persist();
+  $('readerSource').textContent = a.sourceName;
+  $('readerCategory').textContent = a.category;
+  $('readerDate').textContent = dateLabel(a.published);
+  $('readerTitle').textContent = a.title;
+  $('readerBody').textContent = a.fullContent || a.content || a.excerpt;
+  $('external').href = a.url || '#';
+  $('readerSaveBtn').textContent = state.saved.includes(id) ? '▣ Enregistré' : '＋ Enregistrer';
+
+  const activeImg = a.image || a.fetchedImage || '';
+  if (activeImg && state.prefs.thumbMode !== 'none') {
+    $('readerImage').src = activeImg;
+    $('readerImage').hidden = false;
+    $('readerImage').onerror = () => { $('readerImage').hidden = true; };
+  } else {
+    $('readerImage').hidden = true;
+    $('readerImage').removeAttribute('src');
+  }
+  $('reader').classList.add('open');
+  $('reader').scrollTop = 0;
+  render();
+
+  if (!a.fullContent && !a._fullAttempted) {
+    a._fullAttempted = true;
+    const prevText = $('readerBody').textContent;
+    $('readerBody').textContent = prevText + '\n\n⏳ Chargement du texte complet de l’article…';
+    const extracted = await fetchFullArticleContent(a);
+    if (currentReaderArticleId !== id) return;
+    if (extracted && extracted.text) {
+      a.fullContent = extracted.text;
+      $('readerBody').textContent = extracted.text;
+    } else {
+      $('readerBody').textContent = prevText;
+    }
+    if (!a.image && extracted && extracted.image && state.prefs.thumbMode !== 'none') {
+      a.fetchedImage = extracted.image;
+      $('readerImage').src = extracted.image;
+      $('readerImage').hidden = false;
+      $('readerImage').onerror = () => { $('readerImage').hidden = true; };
+    }
+    persist();
+  }
+}
+
+async function sync() {
+  if (syncing) return;
+  const sources = state.sources.filter(s => s.enabled);
+  if (!sources.length) {
+    toast('Activez au moins une source');
+    return;
+  }
+  syncing = true;
+  render();
+  let ok = 0;
+  const all = [];
+  const results = await Promise.allSettled(sources.map(fetchSource));
+  results.forEach(r => {
+    if (r.status === 'fulfilled' && r.value.length) {
+      all.push(...r.value);
+      ok++;
+    }
+  });
+  syncing = false;
+  if (all.length) {
+    const ids = new Set();
+    state.articles = all.filter(a => {
+      if (ids.has(a.id)) return false;
+      ids.add(a.id);
+      return true;
+    });
+    persist();
+    render();
+    toast(`${state.articles.length} articles · ${ok}/${sources.length} sources`);
+  } else {
+    render();
+    toast('Flux indisponibles. Vérifiez votre réseau.');
+  }
+}
+
+function openSources() {
+  editingSourceId = null;
+  renderSources();
+  $('sources').classList.add('open');
+}
+
+function openSettings() {
+  $('setThumbMode').value = state.prefs.thumbMode || 'side';
+  $('setPlaceholder').checked = state.prefs.showPlaceholder !== false;
+  $('setCompact').checked = !!state.prefs.compact;
+  $('setFontSize').value = state.prefs.fontSize || '1';
+  $('setDark').checked = !!state.dark;
+  $('setPerSource').value = String(state.prefs.perSource || 12);
+  $('setAutoSync').checked = state.prefs.autoSync !== false;
+  $('settings').classList.add('open');
+}
+
+function renderCategoryOptions(selected) {
+  const allCats = [...new Set([...CATEGORIES, ...state.sources.map(s => s.category)])];
+  return allCats.map(c => `<option value="${esc(c)}" ${c === selected ? 'selected' : ''}>${esc(c)}</option>`).join('');
+}
+
+function renderSources() {
+  const editingSrc = editingSourceId ? state.sources.find(s => s.id === editingSourceId) : null;
+
+  const editFormHtml = editingSrc ? `
+    <form class="edit-box" id="editSourceForm">
+      <h3>Modifier : ${esc(editingSrc.name)}</h3>
+      <div class="formrow"><label for="editName">Nom du média</label><input id="editName" required value="${esc(editingSrc.name)}"></div>
+      <div class="formrow"><label for="editUrl">Adresse du flux RSS</label><input id="editUrl" type="url" required value="${esc(editingSrc.url)}"></div>
+      <div class="formrow"><label for="editCat">Rubrique</label><select id="editCat">${renderCategoryOptions(editingSrc.category)}</select></div>
+      <div class="formrow"><label for="editNote">Note</label><input id="editNote" value="${esc(editingSrc.note || '')}" placeholder="Description ou type de flux"></div>
+      <div class="rowbuttons">
+        <button class="btn primary sm" type="submit">Enregistrer</button>
+        <button class="btn sm" type="button" id="cancelEdit">Annuler</button>
+      </div>
+    </form>
+  ` : '';
+
+  const toolbarHtml = `
+    <div class="source-toolbar">
+      <span style="font-size:.8rem;color:var(--muted)"><strong>${state.sources.filter(s => s.enabled).length}</strong> / ${state.sources.length} actives</span>
+      <div class="mini-actions">
+        <button class="btn sm" type="button" id="enableAllSources">Tout activer</button>
+        <button class="btn sm" type="button" id="disableAllSources">Tout couper</button>
+        <button class="btn sm danger" type="button" id="resetDefaultSources">Réinitialiser</button>
+      </div>
+    </div>
+  `;
+
+  const rowsHtml = state.sources.map(s => `
+    <div class="source-row">
+      <div class="source-info">
+        <strong>
+          <span>${esc(s.name)}</span>
+          <span class="cat-pill">${esc(s.category)}</span>
+        </strong>
+        <small>${esc(s.url)}</small>
+        ${s.note ? `<span class="source-note">${esc(s.note)}</span>` : ''}
+      </div>
+      <div class="source-controls">
+        <button class="mini-btn" type="button" data-edit-source="${esc(s.id)}">Éditer</button>
+        <button class="mini-btn del" type="button" data-del-source="${esc(s.id)}" aria-label="Supprimer ${esc(s.name)}">✕</button>
+        <input type="checkbox" data-source="${esc(s.id)}" ${s.enabled ? 'checked' : ''} aria-label="Activer ${esc(s.name)}">
+      </div>
+    </div>
+  `).join('');
+
+  $('listPane').innerHTML = toolbarHtml + editFormHtml + (rowsHtml || '<p style="color:var(--muted)">Aucune source configurée.</p>');
+
+  $('enableAllSources').onclick = () => {
+    state.sources.forEach(s => { s.enabled = true; });
+    persist();
+    renderSources();
+    render();
+  };
+
+  $('disableAllSources').onclick = () => {
+    state.sources.forEach(s => { s.enabled = false; });
+    persist();
+    renderSources();
+    render();
+  };
+
+  $('resetDefaultSources').onclick = () => {
+    editingSourceId = null;
+    state.sources = cloneDefaults();
+    persist();
+    renderSources();
+    render();
+    sync();
+    toast('Sources par défaut restaurées');
+  };
+
+  if ($('cancelEdit')) {
+    $('cancelEdit').onclick = () => {
+      editingSourceId = null;
+      renderSources();
+    };
+  }
+
+  if ($('editSourceForm')) {
+    $('editSourceForm').onsubmit = e => {
+      e.preventDefault();
+      const target = state.sources.find(s => s.id === editingSourceId);
+      if (!target) return;
+      const newName = $('editName').value.trim();
+      const newUrl = $('editUrl').value.trim();
+      const newCat = $('editCat').value;
+      const newNote = $('editNote').value.trim();
+      if (!newName || !newUrl) return;
+      if (state.sources.some(s => s.id !== target.id && s.url === newUrl)) {
+        toast('Cette adresse RSS existe déjà');
+        return;
+      }
+      target.name = newName;
+      target.url = newUrl;
+      target.category = newCat;
+      target.note = newNote;
+      state.articles.forEach(a => {
+        if (a.sourceId === target.id) {
+          a.sourceName = newName;
+          a.category = newCat;
+        }
+      });
+      editingSourceId = null;
+      persist();
+      renderSources();
+      render();
+      sync();
+      toast('Source mise à jour');
+    };
+  }
+
+  $('listPane').querySelectorAll('[data-source]').forEach(c => {
+    c.onchange = () => {
+      const s = state.sources.find(x => x.id === c.dataset.source);
+      if (s) s.enabled = c.checked;
+      persist();
+      renderSources();
+      render();
+    };
+  });
+
+  $('listPane').querySelectorAll('[data-edit-source]').forEach(btn => {
+    btn.onclick = () => {
+      editingSourceId = btn.dataset.editSource;
+      renderSources();
+    };
+  });
+
+  $('listPane').querySelectorAll('[data-del-source]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.delSource;
+      const target = state.sources.find(x => x.id === id);
+      if (!target) return;
+      state.sources = state.sources.filter(x => x.id !== id);
+      state.articles = state.articles.filter(a => a.sourceId !== id);
+      if (editingSourceId === id) editingSourceId = null;
+      persist();
+      renderSources();
+      render();
+      toast(`Source « ${target.name} » supprimée`);
+    };
+  });
+}
+
+function tab(which) {
+  $('tabList').classList.toggle('active', which === 'list');
+  $('tabAdd').classList.toggle('active', which === 'add');
+  $('tabInfo').classList.toggle('active', which === 'info');
+  $('listPane').hidden = which !== 'list';
+  $('addPane').hidden = which !== 'add';
+  $('infoPane').hidden = which !== 'info';
+}
+
+document.querySelectorAll('.bnav[data-view]').forEach(b => {
+  b.onclick = () => {
+    state.view = b.dataset.view;
+    persist();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+});
+
+$('search').oninput = render;
+$('sort').onchange = render;
+$('refresh').onclick = sync;
+$('theme').onclick = () => {
+  state.dark = !state.dark;
+  persist();
+  render();
+};
+
+$('manageBottom').onclick = openSources;
+$('closeSources').onclick = () => $('sources').classList.remove('open');
+$('sources').onclick = e => {
+  if (e.target === $('sources')) $('sources').classList.remove('open');
+};
+
+$('openSettingsBtn').onclick = openSettings;
+$('closeSettings').onclick = () => $('settings').classList.remove('open');
+$('settings').onclick = e => {
+  if (e.target === $('settings')) $('settings').classList.remove('open');
+};
+
+$('setThumbMode').onchange = e => { state.prefs.thumbMode = e.target.value; persist(); render(); };
+$('setPlaceholder').onchange = e => { state.prefs.showPlaceholder = e.target.checked; persist(); render(); };
+$('setCompact').onchange = e => { state.prefs.compact = e.target.checked; persist(); render(); };
+$('setFontSize').onchange = e => { state.prefs.fontSize = e.target.value; persist(); render(); };
+$('setDark').onchange = e => { state.dark = e.target.checked; persist(); render(); };
+$('setPerSource').onchange = e => { state.prefs.perSource = Number(e.target.value); persist(); sync(); };
+$('setAutoSync').onchange = e => { state.prefs.autoSync = e.target.checked; persist(); };
+$('clearReadBtn').onclick = () => {
+  state.read = [];
+  persist();
+  render();
+  toast('Historique de lecture réinitialisé');
+};
+
+$('tabList').onclick = () => tab('list');
+$('tabAdd').onclick = () => tab('add');
+$('tabInfo').onclick = () => tab('info');
+$('back').onclick = () => {
+  $('reader').classList.remove('open');
+  currentReaderArticleId = null;
+};
+$('readerSaveBtn').onclick = () => {
+  if (currentReaderArticleId) toggleSave(currentReaderArticleId);
+};
+
+$('markAll').onclick = () => {
+  const ids = getFiltered().map(a => a.id);
+  state.read = [...new Set([...state.read, ...ids])];
+  persist();
+  render();
+  toast('Articles affichés marqués lus');
+};
+
+$('addForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('sourceName').value.trim();
+  const url = $('sourceUrl').value.trim();
+  const category = $('sourceCat').value;
+  const note = $('sourceNote').value.trim();
+  if (!name || !url) return;
+  if (state.sources.some(s => s.url === url)) {
+    toast('Cette source existe déjà');
+    return;
+  }
+  state.sources.unshift({
+    id: 'custom-' + Date.now(),
+    name,
+    url,
+    category,
+    enabled: true,
+    note
+  });
+  persist();
+  e.target.reset();
+  renderSources();
+  tab('list');
+  render();
+  sync();
+  toast('Source ajoutée');
+};
+
+$('export').onclick = () => {
+  const outlines = state.sources
+    .map(s => `<outline text="${esc(s.name)}" title="${esc(s.name)}" type="rss" xmlUrl="${esc(s.url)}" category="${esc(s.category)}" />`)
+    .join('\n');
+  $('opml').value = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0"><head><title>Le Fil</title></head><body>\n${outlines}\n</body></opml>`;
+  toast('OPML prêt à copier');
+};
+
+$('import').onclick = () => {
+  const doc = new DOMParser().parseFromString($('opml').value, 'application/xml');
+  if (doc.querySelector('parsererror')) {
+    toast('OPML invalide');
+    return;
+  }
+  let n = 0;
+  doc.querySelectorAll('outline[xmlUrl]').forEach((el, i) => {
+    const url = (el.getAttribute('xmlUrl') || '').trim();
+    if (url && !state.sources.some(s => s.url === url)) {
+      state.sources.push({
+        id: 'opml-' + Date.now() + '-' + i,
+        name: el.getAttribute('title') || el.getAttribute('text') || 'Source RSS',
+        url,
+        category: el.getAttribute('category') || 'Actualités France',
+        enabled: true,
+        note: 'Importé via OPML'
+      });
+      n++;
+    }
+  });
+  persist();
+  renderSources();
+  render();
+  toast(n ? `${n} source(s) importée(s)` : 'Aucune nouvelle source');
+  if (n) sync();
+};
+
+render();
+if (state.prefs.autoSync !== false || !state.articles.length) {
+  sync();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(() => {
+        console.debug('[Le Fil] Service Worker enregistré');
+      })
+      .catch(err => {
+        console.debug('[Le Fil] Enregistrement SW ignoré/échoué :', err);
+      });
+  });
+}
+})();
+</script>
+</body>
+</html>
