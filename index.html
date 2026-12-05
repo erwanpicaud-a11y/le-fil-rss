@@ -2,715 +2,816 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#10131a" />
-  <title>Le Fil RSS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Le Fil" />
+  <title>Le Fil — Votre revue de presse</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     :root {
-      --bg: #10131a;
-      --surface: #181d27;
-      --surface-2: #222938;
-      --text: #f3f5f9;
-      --muted: #9aa4b6;
-      --accent: #3b82f6;
-      --border: #2c3547;
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-alt: #efece4;
+      --text: #1a1917;
+      --text-muted: #66625a;
+      --accent: #c0392b;
+      --accent-soft: rgba(192, 57, 43, 0.12);
+      --border: #e3dfd5;
+      --shadow: 0 2px 10px rgba(26, 25, 23, 0.06);
+      --header-h: 58px;
     }
-    * { box-sizing: border-box; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #121417;
+        --surface: #1b1e23;
+        --surface-alt: #252930;
+        --text: #f1efe9;
+        --text-muted: #9c988e;
+        --accent: #e05646;
+        --accent-soft: rgba(224, 86, 70, 0.16);
+        --border: #2c313a;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #121417;
+      --surface: #1b1e23;
+      --surface-alt: #252930;
+      --text: #f1efe9;
+      --muted: #9c988e;
+      --text-muted: #9c988e;
+      --accent: #e05646;
+      --accent-soft: rgba(224, 86, 70, 0.16);
+      --border: #2c313a;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.5;
+      min-height: 100%;
     }
-    .app-header {
+
+    /* En-tête éditorial fixe */
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 50;
+      height: var(--header-h);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 16px;
-      background: rgba(16, 19, 26, 0.96);
-      backdrop-filter: blur(8px);
+      padding: 0 16px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
-    .app-title {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-    .header-actions {
+
+    .brand {
       display: flex;
+      align-items: baseline;
       gap: 8px;
-      align-items: center;
+      min-width: 0;
     }
-    .btn {
+
+    .brand-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-left: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
       appearance: none;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface-alt);
       color: var(--text);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.88rem;
+      border-radius: 10px;
+      height: 36px;
+      padding: 0 11px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
-    .btn.primary {
+
+    .icon-btn.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
     }
-    .btn[hidden] { display: none; }
-    .topics-bar {
+
+    .icon-btn[hidden] { display: none; }
+
+    /* Barre de rubriques collée sous l'en-tête (ligne de flottaison) */
+    .chips-bar {
       position: sticky;
-      top: 56px;
-      z-index: 35;
+      top: var(--header-h);
+      z-index: 45;
       display: flex;
+      align-items: center;
       gap: 8px;
       overflow-x: auto;
       padding: 10px 16px;
-      background: var(--surface);
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
-      scrollbar-width: thin;
+      scrollbar-width: none;
     }
-    .topic-chip {
+    .chips-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
       flex: 0 0 auto;
+      appearance: none;
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
+      background: var(--surface);
+      color: var(--text-muted);
       border-radius: 999px;
       padding: 6px 14px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
-    .topic-chip.active {
+
+    .chip.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
-      font-weight: 600;
     }
-    .main-wrap {
+
+    /* Conteneur principal */
+    .container {
       max-width: 820px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px 48px;
     }
-    .status-line {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 14px;
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
     }
-    .card {
+
+    /* Cartes d'articles */
+    .article-card {
       display: flex;
       gap: 14px;
       align-items: flex-start;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 13px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow);
       cursor: pointer;
+      transition: transform 0.1s ease;
     }
-    .card-thumb {
-      width: 116px;
-      height: 80px;
+
+    .article-card:active { transform: scale(0.992); }
+
+    .thumb-wrap {
+      flex: 0 0 112px;
+      width: 112px;
+      height: 82px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border-radius: 8px;
-      background: var(--surface-2);
-      flex: 0 0 116px;
+      display: block;
     }
-    .card-content { flex: 1 1 auto; min-width: 0; }
-    .card-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
+
+    .card-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
       margin-bottom: 4px;
     }
+
+    .card-kicker span.time {
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
     .card-title {
-      margin: 0 0 6px;
-      font-size: 1rem;
-      font-weight: 600;
+      margin: 0 0 5px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.04rem;
+      line-height: 1.32;
+      font-weight: 700;
+      color: var(--text);
     }
-    .card-excerpt {
+
+    .card-desc {
       margin: 0;
-      font-size: 0.88rem;
-      color: var(--muted);
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .reader-modal {
+
+    /* Modale de lecture */
+    .modal {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 80;
       background: var(--bg);
       overflow-y: auto;
-      padding: 16px;
     }
-    .reader-modal.open { display: block; }
-    .reader-box {
-      max-width: 760px;
-      margin: 0 auto;
-    }
-    .reader-toolbar {
+    .modal.open { display: block; }
+
+    .modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
     }
-    .reader-hero {
+
+    .modal-content {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px 60px;
+    }
+
+    .reader-source {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .reader-title {
+      margin: 0 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      line-height: 1.28;
+    }
+
+    .reader-img {
       display: none;
       width: 100%;
       max-height: 360px;
       object-fit: cover;
-      border-radius: 10px;
-      margin: 12px 0;
+      border-radius: 12px;
+      margin: 0 0 16px;
+      background: var(--surface-alt);
     }
-    .reader-hero.visible { display: block; }
-    .reader-text p { margin: 0 0 12px; }
+    .reader-img.visible { display: block; }
+
+    .reader-body {
+      font-size: 1.02rem;
+      line-height: 1.68;
+      color: var(--text);
+    }
+    .reader-body p { margin: 0 0 14px; }
+
+    /* Panneau gestion des flux */
+    .feed-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <h1 class="app-title">Le Fil RSS</h1>
-    <div class="header-actions">
-      <button id="install-btn" class="btn" type="button" hidden>Installer</button>
-      <button id="refresh-btn" class="btn primary" type="button">Actualiser</button>
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="brand-title">Le Fil<span class="brand-dot"></span></h1>
+    </div>
+    <div class="topbar-actions">
+      <button id="install-btn" class="icon-btn" type="button" hidden>Installer</button>
+      <button id="theme-btn" class="icon-btn" type="button" title="Changer de thème">Thème</button>
+      <button id="feeds-btn" class="icon-btn" type="button">Flux</button>
+      <button id="refresh-btn" class="icon-btn primary" type="button">Actualiser</button>
     </div>
   </header>
 
-  <nav id="topics-bar" class="topics-bar" aria-label="Rubriques"></nav>
+  <nav id="chips-bar" class="chips-bar" aria-label="Rubriques"></nav>
 
-  <main class="main-wrap">
-    <div id="status-line" class="status-line">Initialisation…</div>
-    <div id="articles-list"></div>
+  <main class="container">
+    <div class="status-bar">
+      <span id="status-text">Chargement de votre revue de presse…</span>
+      <span id="count-text"></span>
+    </div>
+    <div id="feed-list"></div>
   </main>
 
-  <div id="reader-modal" class="reader-modal" role="dialog" aria-modal="true">
-    <div class="reader-box">
-      <div class="reader-toolbar">
-        <button id="close-reader-btn" class="btn" type="button">← Retour</button>
-        <a id="source-link" class="btn" href="#" target="_blank" rel="noopener noreferrer">Voir l'article</a>
-      </div>
-      <div id="reader-meta" class="card-meta"></div>
-      <h2 id="reader-title" style="margin:0 0 8px;"></h2>
-      <img id="reader-hero" class="reader-hero" alt="" />
-      <div id="reader-text" class="reader-text"></div>
+  <!-- Lecteur d'article -->
+  <div id="reader-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <button id="close-reader" class="icon-btn" type="button">← Retour</button>
+      <a id="open-original" class="icon-btn primary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Article original</a>
+    </div>
+    <div class="modal-content">
+      <div id="reader-source" class="reader-source"></div>
+      <h2 id="reader-title" class="reader-title"></h2>
+      <img id="reader-img" class="reader-img" alt="" referrerpolicy="no-referrer" />
+      <div id="reader-body" class="reader-body"></div>
+    </div>
+  </div>
+
+  <!-- Gestion des flux RSS -->
+  <div id="feeds-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <button id="close-feeds" class="icon-btn" type="button">← Retour</button>
+      <button id="reset-feeds" class="icon-btn" type="button">Réinitialiser</button>
+    </div>
+    <div class="modal-content">
+      <h2 style="margin:0 0 12px;font-family:Georgia,serif;">Mes flux RSS</h2>
+      <form id="add-feed-form" class="form-grid">
+        <input id="feed-name" class="input" type="text" placeholder="Nom du média (ex. Le Monde)" required />
+        <input id="feed-cat" class="input" type="text" placeholder="Rubrique (ex. Actualités, Tech, Culture)" required />
+        <input id="feed-url" class="input" type="url" placeholder="URL du flux RSS (https://...)" required />
+        <button class="icon-btn primary" type="submit">Ajouter ce flux</button>
+      </form>
+      <div id="feeds-manager-list"></div>
     </div>
   </div>
 
   <script>
-    const FEEDS = [
+    const DEFAULT_FEEDS = [
       { name: "Le Parisien", cat: "Actualités", url: "https://feeds.leparisien.fr/leparisien/rss" },
       { name: "Franceinfo", cat: "Actualités", url: "https://www.francetvinfo.fr/titres.rss" },
       { name: "20 Minutes", cat: "Locale", url: "https://www.20minutes.fr/feeds/rss-une.xml" },
-      { name: "Numerama", cat: "Tech", url: "https://www.numerama.com/feed/" }
+      { name: "Numerama", cat: "Tech", url: "https://www.numerama.com/feed/" },
+      { name: "France Inter", cat: "Culture", url: "https://www.radiofrance.fr/franceinter/rss" }
     ];
+
+    const STORAGE_KEY_FEEDS = "le_fil_rss_feeds_v4";
+    const STORAGE_KEY_THEME = "le_fil_rss_theme_v4";
 
     const PROXIES = [
       u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-      u => `https://corsproxy.io/?${encodeURIComponent(u)}`
+      u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+      u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
     ];
 
-    let allArticles = [];
-    let activeTopic = "Tout";
-    let deferredInstallPrompt = null;
+    let feeds = loadSavedFeeds();
+    let articles = [];
+    let currentCategory = "Tout";
+    let deferredPrompt = null;
 
+    // Enregistrement du Service Worker externe ./sw.js (compatible GitHub Pages)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Gestion du bouton d'installation PWA
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById("install-btn");
-      if (btn) btn.hidden = false;
+      deferredPrompt = e;
+      document.getElementById("install-btn").hidden = false;
     });
 
     document.getElementById("install-btn").addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
       document.getElementById("install-btn").hidden = true;
     });
 
-    if ("serviceWorker" in navigator) {
-      const swCode = `
-        self.addEventListener("install", e => self.skipWaiting());
-        self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
-        self.addEventListener("fetch", e => {
-          if (e.request.mode === "navigate") {
-            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-          }
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: "application/javascript" });
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
+    // Gestion du thème clair / sombre
+    function applySavedTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY_THEME);
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    }
+    applySavedTheme();
+
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(STORAGE_KEY_THEME, next);
+    });
+
+    function loadSavedFeeds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_FEEDS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (_) {}
+      return [...DEFAULT_FEEDS];
     }
 
-    async function fetchText(targetUrl) {
-      for (const buildProxy of PROXIES) {
+    function saveFeeds() {
+      localStorage.setItem(STORAGE_KEY_FEEDS, JSON.stringify(feeds));
+    }
+
+    async function fetchRemoteText(targetUrl) {
+      for (const makeProxy of PROXIES) {
         try {
-          const resp = await fetch(buildProxy(targetUrl), { cache: "no-store" });
-          if (resp.ok) {
-            const txt = await resp.text();
-            if (txt && txt.trim().length > 20) return txt;
+          const res = await fetch(makeProxy(targetUrl), { cache: "no-store" });
+          if (res.ok) {
+            const text = await res.text();
+            if (text && text.trim().length > 30) return text;
           }
         } catch (_) {}
       }
-      throw new Error("Source inaccessible");
+      throw new Error("Flux inaccessible");
     }
 
-    function cleanUrl(rawUrl, baseUrl) {
-      if (!rawUrl) return "";
-      const trimmed = rawUrl.trim();
-      if (/^\/\//i.test(trimmed)) return "https:" + trimmed;
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    function normalizeUrl(raw, base) {
+      if (!raw) return "";
+      const s = raw.trim().replace(/^http:\/\//i, "https://");
+      if (s.startsWith("//")) return "https:" + s;
+      if (/^https?:\/\//i.test(s)) return s;
       try {
-        return new URL(trimmed, baseUrl).href;
+        return new URL(s, base).href;
       } catch (_) {
         return "";
       }
     }
 
-    function extractFeedImage(item, feedUrl) {
-      const candidates = [];
-      for (const tag of ["content", "thumbnail"]) {
-        const nodes = item.getElementsByTagNameNS("*", tag);
-        for (const n of nodes) {
-          const u = cleanUrl(n.getAttribute("url"), feedUrl);
-          if (u) candidates.push(u);
+    function pickBestXmlImage(item, baseUrl) {
+      const urls = [];
+
+      // 1. media:content & media:thumbnail (avec ou sans namespace)
+      for (const localName of ["content", "thumbnail"]) {
+        const nsNodes = item.getElementsByTagNameNS("*", localName);
+        for (const node of nsNodes) {
+          const u = normalizeUrl(node.getAttribute("url"), baseUrl);
+          if (u) urls.push(u);
+        }
+        const rawNodes = item.getElementsByTagName("media:" + localName);
+        for (const node of rawNodes) {
+          const u = normalizeUrl(node.getAttribute("url"), baseUrl);
+          if (u) urls.push(u);
         }
       }
-      const enc = item.querySelector("enclosure[url]");
-      if (enc) {
-        const u = cleanUrl(enc.getAttribute("url"), feedUrl);
-        if (u) candidates.push(u);
+
+      // 2. enclosure (très fréquent sur Le Parisien, Franceinfo, etc.)
+      const enclosures = item.querySelectorAll("enclosure");
+      for (const enc of enclosures) {
+        const type = (enc.getAttribute("type") || "").toLowerCase();
+        const u = normalizeUrl(enc.getAttribute("url"), baseUrl);
+        if (u && (!type || type.startsWith("image/") || /\.(jpe?g|png|webp|avif)/i.test(u))) {
+          urls.push(u);
+        }
       }
+
+      // 3. Balises <img> dans description ou content:encoded
       const desc = item.querySelector("description")?.textContent || "";
       const encoded = item.getElementsByTagNameNS("*", "encoded")[0]?.textContent || "";
-      const htmlBlob = desc + " " + encoded;
-      const imgMatch = htmlBlob.match(/<img[^>]+src=["']([^"']+)["']/i);
-      if (imgMatch) {
-        const u = cleanUrl(imgMatch[1], feedUrl);
-        if (u) candidates.push(u);
+      const combined = desc + "
+" + encoded;
+      const imgRegex = /<img[^>]+(?:src|data-src)=["']([^"']+)["']/gi;
+      let match;
+      while ((match = imgRegex.exec(combined)) !== null) {
+        const u = normalizeUrl(match[1], baseUrl);
+        if (u) urls.push(u);
       }
-      return candidates.find(u => !/pixel|tracker|1x1|logo|icon/i.test(u)) || candidates[0] || "";
+
+      const valid = urls.filter(u => !/1x1|pixel|tracker|spacer|favicon|logo-small/i.test(u));
+      return valid[0] || "";
     }
 
-    function htmlToPlainText(rawHtml) {
-      const box = document.createElement("div");
-      box.innerHTML = rawHtml || "";
-      return (box.textContent || "").replace(/\s+/g, " ").trim();
+    function stripHtml(html) {
+      const div = document.createElement("div");
+      div.innerHTML = html || "";
+      return (div.textContent || "").replace(/\s+/g, " ").trim();
     }
 
-    async function loadAllFeeds() {
-      const status = document.getElementById("status-line");
-      status.textContent = "Chargement des flux…";
-      const collected = [];
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
 
-      for (const feed of FEEDS) {
-        try {
-          const xmlStr = await fetchText(feed.url);
-          const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
-          const items = Array.from(doc.querySelectorAll("item"));
-          for (const item of items.slice(0, 12)) {
-            const title = htmlToPlainText(item.querySelector("title")?.textContent || "");
-            const link = cleanUrl(item.querySelector("link")?.textContent || "", feed.url);
-            const desc = item.querySelector("description")?.textContent || "";
-            const pubDate = item.querySelector("pubDate")?.textContent || "";
-            if (!title) continue;
-            collected.push({
+    async function refreshAllFeeds() {
+      const statusEl = document.getElementById("status-text");
+      const countEl = document.getElementById("count-text");
+      statusEl.textContent = "Actualisation des flux en cours…";
+      countEl.textContent = "";
+
+      const results = await Promise.allSettled(
+        feeds.map(async feed => {
+          const xmlText = await fetchRemoteText(feed.url);
+          const xml = new DOMParser().parseFromString(xmlText, "text/xml");
+          const items = Array.from(xml.querySelectorAll("item, entry"));
+          return items.slice(0, 14).map(item => {
+            const title = stripHtml(item.querySelector("title")?.textContent || "");
+            const linkNode = item.querySelector("link");
+            const rawLink = linkNode?.getAttribute("href") || linkNode?.textContent || "";
+            const link = normalizeUrl(rawLink, feed.url);
+            const desc = item.querySelector("description, summary, content")?.textContent || "";
+            const pub = item.querySelector("pubDate, published, updated")?.textContent || "";
+            const ts = pub ? new Date(pub).getTime() || 0 : 0;
+            return {
               title,
               link,
               source: feed.name,
               cat: feed.cat,
-              date: pubDate,
-              excerpt: htmlToPlainText(desc).slice(0, 180),
-              image: extractFeedImage(item, feed.url)
-            });
-          }
-        } catch (_) {}
+              dateStr: formatDate(pub),
+              timestamp: ts,
+              summary: stripHtml(desc).slice(0, 200),
+              image: pickBestXmlImage(item, feed.url)
+            };
+          }).filter(a => a.title);
+        })
+      );
+
+      const merged = [];
+      for (const r of results) {
+        if (r.status === "fulfilled") merged.push(...r.value);
       }
 
-      allArticles = collected;
-      renderTopics();
-      renderArticles();
-      status.textContent = allArticles.length
-        ? `${allArticles.length} articles chargés`
-        : "Aucun flux récupéré pour le moment (réessayez ou vérifiez votre connexion).";
+      merged.sort((a, b) => b.timestamp - a.timestamp);
+      articles = merged;
+
+      renderChips();
+      renderFeedList();
+
+      statusEl.textContent = articles.length
+        ? "À jour"
+        : "Aucun article chargé (vérifiez votre connexion ou réessayez).";
+      countEl.textContent = articles.length ? `${articles.length} articles` : "";
     }
 
-    function renderTopics() {
-      const topics = ["Tout", ...new Set(FEEDS.map(f => f.cat))];
-      const bar = document.getElementById("topics-bar");
+    function renderChips() {
+      const cats = ["Tout", ...new Set(feeds.map(f => f.cat))];
+      if (!cats.includes(currentCategory)) currentCategory = "Tout";
+      const bar = document.getElementById("chips-bar");
       bar.innerHTML = "";
-      for (const topic of topics) {
+      for (const cat of cats) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "topic-chip" + (topic === activeTopic ? " active" : "");
-        btn.textContent = topic;
+        btn.className = "chip" + (cat === currentCategory ? " active" : "");
+        btn.textContent = cat;
         btn.addEventListener("click", () => {
-          activeTopic = topic;
-          renderTopics();
-          renderArticles();
+          currentCategory = cat;
+          renderChips();
+          renderFeedList();
         });
         bar.appendChild(btn);
       }
     }
 
-    function renderArticles() {
-      const list = document.getElementById("articles-list");
-      const items = activeTopic === "Tout"
-        ? allArticles
-        : allArticles.filter(a => a.cat === activeTopic);
+    function renderFeedList() {
+      const list = document.getElementById("feed-list");
+      const filtered = currentCategory === "Tout"
+        ? articles
+        : articles.filter(a => a.cat === currentCategory);
 
       list.innerHTML = "";
-      for (const art of items) {
+      for (const art of filtered) {
         const card = document.createElement("article");
-        card.className = "card";
-        card.addEventListener("click", () => openArticle(art));
+        card.className = "article-card";
+        card.addEventListener("click", () => openReader(art));
 
         if (art.image) {
+          const wrap = document.createElement("div");
+          wrap.className = "thumb-wrap";
           const img = document.createElement("img");
-          img.className = "card-thumb";
           img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
           img.src = art.image;
           img.alt = art.title;
-          img.addEventListener("error", () => { img.remove(); });
-          card.appendChild(img);
+          img.addEventListener("error", () => wrap.remove());
+          wrap.appendChild(img);
+          card.appendChild(wrap);
         }
 
-        const content = document.createElement("div");
-        content.className = "card-content";
+        const body = document.createElement("div");
+        body.className = "card-body";
 
-        const meta = document.createElement("div");
-        meta.className = "card-meta";
-        meta.textContent = `${art.source} · ${art.cat}`;
+        const kicker = document.createElement("div");
+        kicker.className = "card-kicker";
+        kicker.textContent = `${art.source} · ${art.cat}`;
+        if (art.dateStr) {
+          const t = document.createElement("span");
+          t.className = "time";
+          t.textContent = `· ${art.dateStr}`;
+          kicker.appendChild(t);
+        }
 
         const h3 = document.createElement("h3");
         h3.className = "card-title";
         h3.textContent = art.title;
 
         const p = document.createElement("p");
-        p.className = "card-excerpt";
-        p.textContent = art.excerpt;
+        p.className = "card-desc";
+        p.textContent = art.summary;
 
-        content.appendChild(meta);
-        content.appendChild(h3);
-        content.appendChild(p);
-        card.appendChild(content);
+        body.appendChild(kicker);
+        body.appendChild(h3);
+        body.appendChild(p);
+        card.appendChild(body);
         list.appendChild(card);
       }
     }
 
-    async function openArticle(art) {
+    async function openReader(art) {
       const modal = document.getElementById("reader-modal");
-      const hero = document.getElementById("reader-hero");
-      const textBox = document.getElementById("reader-text");
+      const imgEl = document.getElementById("reader-img");
+      const bodyEl = document.getElementById("reader-body");
 
+      document.getElementById("reader-source").textContent = `${art.source} · ${art.cat}`;
       document.getElementById("reader-title").textContent = art.title;
-      document.getElementById("reader-meta").textContent = `${art.source}${art.date ? " · " + art.date : ""}`;
-      document.getElementById("source-link").href = art.link || "#";
+      document.getElementById("open-original").href = art.link || "#";
 
-      hero.classList.remove("visible");
-      hero.removeAttribute("src");
-      textBox.innerHTML = `<p>${art.excerpt || "Lecture de l'article…"}</p>`;
+      imgEl.classList.remove("visible");
+      imgEl.removeAttribute("src");
+      bodyEl.innerHTML = `<p>${art.summary || "Chargement de l'article…"}</p>`;
       modal.classList.add("open");
+
+      if (art.image) {
+        imgEl.src = art.image;
+        imgEl.alt = art.title;
+        imgEl.classList.add("visible");
+        imgEl.addEventListener("error", () => imgEl.classList.remove("visible"), { once: true });
+      }
 
       if (!art.link) return;
 
       try {
-        const htmlStr = await fetchText(art.link);
-        const doc = new DOMParser().parseFromString(htmlStr, "text/html");
+        const htmlText = await fetchRemoteText(art.link);
+        const doc = new DOMParser().parseFromString(htmlText, "text/html");
 
         if (!art.image) {
-          const og = doc.querySelector('meta[property="og:image"]')?.getAttribute("content") || "";
-          const foundImg = cleanUrl(og, art.link);
-          if (foundImg) {
-            hero.src = foundImg;
-            hero.alt = art.title;
-            hero.classList.add("visible");
-            hero.addEventListener("error", () => hero.classList.remove("visible"), { once: true });
+          const og = doc.querySelector('meta[property="og:image"], meta[name="twitter:image"]')?.getAttribute("content") || "";
+          const ogUrl = normalizeUrl(og, art.link);
+          if (ogUrl) {
+            imgEl.src = ogUrl;
+            imgEl.alt = art.title;
+            imgEl.classList.add("visible");
+            imgEl.addEventListener("error", () => imgEl.classList.remove("visible"), { once: true });
           }
-        } else {
-          hero.src = art.image;
-          hero.alt = art.title;
-          hero.classList.add("visible");
-          hero.addEventListener("error", () => hero.classList.remove("visible"), { once: true });
         }
 
-        const paragraphs = Array.from(doc.querySelectorAll("article p, main p, p"))
-          .map(p => htmlToPlainText(p.innerHTML))
-          .filter(t => t.length >= 55)
-          .slice(0, 14);
+        const paragraphs = Array.from(doc.querySelectorAll("article p, main p, .article-body p, p"))
+          .map(p => stripHtml(p.innerHTML))
+          .filter(t => t.length >= 60)
+          .slice(0, 15);
 
         if (paragraphs.length >= 2) {
-          textBox.innerHTML = paragraphs.map(t => `<p>${t}</p>`).join("");
+          bodyEl.innerHTML = paragraphs.map(t => `<p>${t}</p>`).join("");
         }
-      } catch (_) {
-        if (art.image) {
-          hero.src = art.image;
-          hero.alt = art.title;
-          hero.classList.add("visible");
-          hero.addEventListener("error", () => hero.classList.remove("visible"), { once: true });
-        }
-      }
+      } catch (_) {}
     }
 
-    document.getElementById("close-reader-btn").addEventListener("click", () => {
+    // Gestionnaire de flux
+    function renderFeedsManager() {
+      const container = document.getElementById("feeds-manager-list");
+      container.innerHTML = "";
+      feeds.forEach((f, idx) => {
+        const row = document.createElement("div");
+        row.className = "feed-row";
+        row.innerHTML = `<div><strong>${f.name}</strong> <span style="color:var(--text-muted);font-size:0.85rem;">(${f.cat})</span></div>`;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "icon-btn";
+        del.textContent = "Supprimer";
+        del.addEventListener("click", () => {
+          feeds.splice(idx, 1);
+          saveFeeds();
+          renderFeedsManager();
+          refreshAllFeeds();
+        });
+        row.appendChild(del);
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById("add-feed-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("feed-name").value.trim();
+      const cat = document.getElementById("feed-cat").value.trim();
+      const url = document.getElementById("feed-url").value.trim();
+      if (!name || !cat || !url) return;
+      feeds.push({ name, cat, url });
+      saveFeeds();
+      e.target.reset();
+      renderFeedsManager();
+      refreshAllFeeds();
+    });
+
+    document.getElementById("reset-feeds").addEventListener("click", () => {
+      feeds = [...DEFAULT_FEEDS];
+      saveFeeds();
+      renderFeedsManager();
+      refreshAllFeeds();
+    });
+
+    document.getElementById("feeds-btn").addEventListener("click", () => {
+      renderFeedsManager();
+      document.getElementById("feeds-modal").classList.add("open");
+    });
+
+    document.getElementById("close-feeds").addEventListener("click", () => {
+      document.getElementById("feeds-modal").classList.remove("open");
+    });
+
+    document.getElementById("close-reader").addEventListener("click", () => {
       document.getElementById("reader-modal").classList.remove("open");
     });
-    document.getElementById("refresh-btn").addEventListener("click", loadAllFeeds);
 
-    loadAllFeeds();
+    document.getElementById("refresh-btn").addEventListener("click", refreshAllFeeds);
+
+    refreshAllFeeds();
   </script>
 </body>
 </html>
-l="Actualiser les flux">↻</button>
-      </div>
-    </div>
-    <div class="chips-bar" id="chipsBar"><div class="chips" id="chips"></div></div>
-    <div class="status"><span id="status">Prêt à charger les flux</span><button class="btn sm" id="markAll">Tout marquer lu</button></div>
-    <section class="feed" id="feed" aria-live="polite"></section>
-    <div class="footer">Le Fil · veille personnelle sans algorithme.</div>
-  </main>
-</div>
-
-<!-- Barre inférieure mobile -->
-<nav class="bottombar" aria-label="Navigation principale">
-  <button class="bnav active" data-view="all"><span class="ico">◉</span><span>Tout le fil</span><span class="badge" id="countAll" hidden></span></button>
-  <button class="bnav" data-view="unread"><span class="ico">●</span><span>À découvrir</span><span class="badge" id="countUnread" hidden></span></button>
-  <button class="bnav" data-view="saved"><span class="ico">▣</span><span>Enregistrés</span><span class="badge" id="countSaved" hidden></span></button>
-  <button class="bnav" id="manageBottom"><span class="ico">＋</span><span>Sources</span></button>
-</nav>
-
-<!-- Tiroir Gestion des sources -->
-<div class="overlay" id="sources"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
-  <div class="drawerhead"><h2 id="sourcesTitle">Mes sources RSS</h2><button class="iconbtn" id="closeSources" aria-label="Fermer">×</button></div>
-  <p>Activez, modifiez, supprimez ou ajoutez les médias qui composent votre fil.</p>
-  <div class="tabs">
-    <button class="tab active" id="tabList">Sources suivies</button>
-    <button class="tab" id="tabAdd">＋ Ajouter un flux</button>
-    <button class="tab" id="tabInfo">Infos flux</button>
-  </div>
-  <div id="listPane"></div>
-  <div id="addPane" hidden>
-    <form id="addForm">
-      <div class="formrow"><label for="sourceName">Nom du média</label><input id="sourceName" required placeholder="Ex. Les Échos — Tech"></div>
-      <div class="formrow"><label for="sourceUrl">Adresse du flux RSS</label><input id="sourceUrl" type="url" required placeholder="https://…/rss.xml"></div>
-      <div class="formrow"><label for="sourceCat">Rubrique</label><select id="sourceCat">
-        <option>Actualités France</option>
-        <option>Locale</option>
-        <option>International</option>
-        <option>Médias britanniques</option>
-        <option>Économie</option>
-        <option>Technologie</option>
-      </select></div>
-      <div class="formrow"><label for="sourceNote">Note personnelle (optionnel)</label><input id="sourceNote" placeholder="Ex. Flux officiel ou Google News RSS"></div>
-      <button class="btn primary" type="submit">Ajouter cette source</button>
-    </form>
-    <div class="formrow"><label for="opml">Sauvegarde OPML (export ou import)</label><textarea id="opml" rows="4" placeholder="Le contenu OPML apparaîtra ici…"></textarea></div>
-    <div class="rowbuttons"><button class="btn" id="export">Exporter OPML</button><button class="btn" id="import">Importer OPML</button></div>
-  </div>
-  <div id="infoPane" hidden>
-    <div class="doc-box">
-      <h3>Sources par défaut &amp; récupération des images</h3>
-      <p>Les flux par défaut utilisent les adresses RSS officielles des éditeurs et des flux Google News RSS ciblés (<code>site:...</code>) pour Reuters et Associated Press.</p>
-      <ul>
-        <li><strong>Vignettes &amp; images :</strong> l'application extrait automatiquement les images depuis <code>media:content</code>, <code>media:thumbnail</code>, <code>enclosure</code> et les balises <code>&lt;img&gt;</code> des articles. Lorsqu'un flux (comme Google News RSS) ne fournit pas de photo d'illustration, un visuel propre aux initiales du média s'affiche par défaut (désactivable dans les Réglages).</li>
-        <li><strong>Passerelles CORS :</strong> <em>Le Fil</em> interroge d'abord <code>api.rss2json.com</code> puis bascule automatiquement sur <code>api.allorigins.win</code> en cas d'indisponibilité.</li>
-      </ul>
-    </div>
-  </div>
-</section></div>
-
-<!-- Tiroir Réglages -->
-<div class="overlay" id="settings"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-  <div class="drawerhead"><h2 id="settingsTitle">Réglages d'affichage</h2><button class="iconbtn" id="closeSettings" aria-label="Fermer">×</button></div>
-  <p>Personnalisez la lecture sur votre téléphone.</p>
-
-  <div class="setting-group">
-    <h3>Apparence &amp; vignettes</h3>
-    <div class="setting-row">
-      <div><label for="setThumbMode">Affichage des vignettes</label><small>Choisissez la taille ou masquez les images</small></div>
-      <select id="setThumbMode">
-        <option value="side">Vignette latérale (recommandé)</option>
-        <option value="large">Grande image en haut</option>
-        <option value="none">Sans images (texte seul)</option>
-      </select>
-    </div>
-    <div class="setting-row">
-      <div><label for="setPlaceholder">Vignette de remplacement</label><small>Afficher un bloc avec initiales si l'article n'a pas de photo</small></div>
-      <input type="checkbox" id="setPlaceholder">
-    </div>
-    <div class="setting-row">
-      <div><label for="setCompact">Mode compact</label><small>Masquer les résumés dans la liste pour voir plus de titres</small></div>
-      <input type="checkbox" id="setCompact">
-    </div>
-    <div class="setting-row">
-      <div><label for="setFontSize">Taille du texte</label><small>Confort de lecture sur écran mobile</small></div>
-      <select id="setFontSize">
-        <option value="0.92">Petite</option>
-        <option value="1">Normale</option>
-        <option value="1.1">Grande</option>
-        <option value="1.2">Très grande</option>
-      </select>
-    </div>
-    <div class="setting-row">
-      <div><label for="setDark">Thème sombre</label><small>Reposant le soir et sur écran OLED</small></div>
-      <input type="checkbox" id="setDark">
-    </div>
-  </div>
-
-  <div class="setting-group">
-    <h3>Flux &amp; données</h3>
-    <div class="setting-row">
-      <div><label for="setPerSource">Articles par source</label><small>Nombre maximum d'articles chargés par média</small></div>
-      <select id="setPerSource">
-        <option value="8">8 articles</option>
-        <option value="12">12 articles</option>
-        <option value="20">20 articles</option>
-      </select>
-    </div>
-    <div class="setting-row">
-      <div><label for="setAutoSync">Actualisation au lancement</label><small>Charger automatiquement les flux à l'ouverture</small></div>
-      <input type="checkbox" id="setAutoSync">
-    </div>
-    <div class="setting-row">
-      <div><label>Nettoyer l'historique de lecture</label><small>Réinitialise uniquement les marqueurs « lu »</small></div>
-      <button class="btn sm" type="button" id="clearReadBtn">Effacer</button>
-    </div>
-  </div>
-</section></div>
-
-<!-- Lecteur d'article -->
-<div class="reader" id="reader">
-  <div class="readerbar">
-    <button class="btn sm" id="back">← Retour</button>
-    <span id="readerSource" style="color:var(--muted);font-size:.8rem;font-weight:700"></span>
-    <button class="btn sm" id="readerSaveBtn">＋ Enregistrer</button>
-  </div>
-  <article class="readerarticle">
-    <div class="storymeta"><span class="source" id="readerCategory"></span><span class="dot"></span><span class="date" id="readerDate"></span></div>
-    <h2 id="readerTitle"></h2>
-    <img class="hero" id="readerImage" hidden alt="" referrerpolicy="no-referrer">
-    <div class="body" id="readerBody"></div>
-    <p style="margin-top:22px"><a class="btn primary" id="external" target="_blank" rel="noopener noreferrer">Lire l'article complet sur le site ↗</a></p>
-  </article>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-(() => {
-'use strict';
-
-const LEGACY_KEYS = ['le_fil_rss_v1', 'le_fil_rss_v2'];
-const STORAGE_KEY = 'le_fil_rss_v3';
-
-const CATEGORIES = [
-  'Actualités France',
-  'Locale',
-  'International',
-  'Médias britanniques',
-  'Économie',
-  'Technologie'
-];
-
-const DEFAULT_SOURCES = [
-  // Actualités France
-  {
-    id: 'franceinfo',
-    name: 'Franceinfo',
-    url: 'https://www.francetvinfo.fr/titres.rss',
-    category: 'Actualités France',
-    enabled: true,
-    note: 'Flux RSS officiel Franceinfo (titres)'
-  },
-  {
-    id: 'lefigaro',
-    name: 'Le Figaro',
-    url: 'https://www.lefigaro.fr/rss/figaro_actualites.xml',
-    category: 'Actualités France',
-    enabled: true,
-    note: 'Flux RSS officiel Le Figaro — Actualités'
-  },
-  {
-    id: 'ouestfrance',
-    name: 'Ouest-France',
-    url: 'https://www.ouest-france.fr/rss/une',
-    category: 'Actualités France',
-    enabled: true,
-    note: 'Flux RSS officiel Ouest-France — À la une'
-  },
-  {
-    id: 'leparisien93',
-    name: 'Le Parisien 93',
-    url: 'https://feeds.leparisien.fr/leparisien/rss/seine-saint-denis-93',
-    category: 'Locale',
-    enabled: true,
-    note: 'Flux RSS officiel Le Parisien — Seine-Saint-Denis (93)'
-  },
-  {
-    id: 'france24-fr',
-    name: 'France 24',
-    url: 'https://www.france24.com/fr/rss',
-    category: 'Actualités France',
-    enabled: true,
-    note: 'Flux RSS officiel France 24 en français'
-  },
-  {
-    id: 'rfi',
-    name: 'RFI',
-    url: 'https://www.rfi.fr/fr/rss',
-    category: 'Actualités France',
-    enabled: true,
-    note: 'Flux RSS officiel Radio France Internationale'
-  },
-
-  // Actualité internationale
-  {
-    id: 'reuters',
-    name: 'Reuters',
-    url: 'https://news.google.com/rss/search?q=site:reuters.com&hl=en-US&gl=US&ceid=US:en',
-    category: 'International',
-    enabled: true,
-    note: 'Flux Google News RSS ciblé (site:reuters.com)'
-  },
-  {
-    id: 'apnews',
-    name: 'Associated Press (AP)',
-    url: 'https://news.google.com/rss/search?q=site:apnews.com&hl=en-US&gl=US&ceid=US:en',
-    category: 'International',
-    enabled: true,
-    note: 'Flux Google News RSS ciblé (site:apnews.com)'
-  },
-
-  // Médias britanniques
-  {
-    id: 'bbc-news',
-    name: 'BBC News',
-    url: 'https://feeds.bbci.co.uk/news/rss.xml',
-    category: 'Médias britanniques',
-    enabled: true,
-    note: 'Flux RSS officiel BBC News — Top Stories'
-  },
-  {
-    id: 'bbc-world',
-    name: 'BBC World',
-    url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
-    category: 'Médias britanniques',
-    enabled: true,
-    note: 'Flux RSS officiel BBC News — World'
-  },
-  {
-    id: 'bbc-business',
-    name: 'BBC Business',
-    url: 'https://feeds.bbci.co.uk/news/business/rss.xml',
-    category: 'Médias britanniques',
-    enabled: true,
-    note: 'Flux RSS officiel BBC News — Business'
-  },
-  {
-    id: 'guardian-world',
+world',
     name: 'The Guardian – World',
     url: 'https://www.theguardian.com/world/rss',
     category: 'Médias britanniques',
