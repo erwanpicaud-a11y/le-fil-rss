@@ -905,15 +905,11 @@
         } catch (_) {}
       }
 
-      const merged = [...loadedSources];
-      const existingUrls = new Set(merged.map((s) => (s.url || "").trim().toLowerCase()));
-      for (const def of INITIAL_SOURCES) {
-        if (!existingUrls.has(def.url.toLowerCase()) && merged.length === 0) {
-          merged.push({ ...def });
-          existingUrls.add(def.url.toLowerCase());
-        }
-      }
-      state.sources = merged.length ? merged : INITIAL_SOURCES.map((d) => ({ ...d }));
+      // Fresh installation: load every default source. Existing user sources
+      // (including an intentionally empty list if stored later) are preserved.
+      state.sources = loadedSources.length
+        ? loadedSources
+        : INITIAL_SOURCES.map((source) => ({ ...source }));
 
       try {
         const rawPrefs = localStorage.getItem(KEYS.prefs);
@@ -1422,7 +1418,7 @@
     function closeReader() {
       state.activeReaderToken++;
       document.getElementById("reader-modal").classList.remove("open");
-      window.scrollTo({ top: state.scrollBeforeReader, behavior: "instant" });
+      window.scrollTo({ top: state.scrollBeforeReader, behavior: "auto" });
     }
 
     function renderSourcesList() {
@@ -1572,7 +1568,7 @@
       renderArticles();
     });
 
-    document.getElementById("reader-modal").addEventListener("scroll", (e) => {
+    document.getElementById("reader-scroll-body").addEventListener("scroll", (e) => {
       const el = e.currentTarget;
       const maxScroll = el.scrollHeight - el.clientHeight;
       const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (el.scrollTop / maxScroll) * 100)) : 0;

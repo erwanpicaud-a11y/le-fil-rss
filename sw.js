@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "le-fil-rss-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v1`;
-const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-v1`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v2`;
+const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-v2`;
 
 const STATIC_ASSETS = [
   "./",
@@ -40,19 +40,13 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.endsWith("/api/feeds") || url.pathname.endsWith("/api/article")) {
+    // Article HTML extraction responses can be large and numerous. Do not cache
+    // them indefinitely in CacheStorage; the app already keeps its RSS list locally.
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || new Response(
-          JSON.stringify({ success: false, error: "Hors ligne et aucune donnée en cache." }),
-          { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } }
-        )))
+      fetch(request).catch(() => new Response(
+        JSON.stringify({ success: false, error: "Hors ligne : service de lecture indisponible." }),
+        { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } }
+      ))
     );
     return;
   }
